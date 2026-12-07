@@ -7,7 +7,8 @@ Product, design and decisions: `VAULT_HANDOFF.md`. Visual reference: `design/vau
 - `backend/` — Java 21, Spring Boot 4, PostgreSQL, Liquibase, JPA (+ Criteria metamodel), MapStruct, Lombok.
 - `frontend/` — Next.js (pages router), React 19, TypeScript, TanStack Query, axios (`authFetch`), zustand,
   Formik + Yup, Tailwind 4, react-i18next, luxon, TipTap (editor).
-- `docker-compose.yml` — Postgres + MinIO for local dev.
+- `docker-compose.yml` — Postgres for local dev. Image storage is decided in phase 3 (MinIO no longer
+  publishes free Docker images).
 
 ## Conventions
 Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. Vault-specific notes:
@@ -26,7 +27,7 @@ try/catch; no new util classes; frontend never writes `undefined`, no `??`/`||` 
 
 ## Commands
 ```bash
-docker compose up -d                       # postgres :5432, minio :9000/:9001
+docker compose up -d                       # postgres :5432
 cd backend && mvn spring-javaformat:apply && mvn verify
 cd backend && mvn spring-boot:run           # http://localhost:8080 (Swagger: /swagger-ui.html)
 cd frontend && npm run dev                  # http://localhost:3000
