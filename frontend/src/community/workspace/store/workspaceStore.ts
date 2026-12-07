@@ -10,6 +10,10 @@ import {
   createProjectNavSlice
 } from "~community/workspace/store/slices/projectNavSlice";
 import {
+  ReadabilitySlice,
+  createReadabilitySlice
+} from "~community/workspace/store/slices/readabilitySlice";
+import {
   SaveStatusSlice,
   createSaveStatusSlice
 } from "~community/workspace/store/slices/saveStatusSlice";
@@ -22,7 +26,8 @@ import {
 export type WorkspaceStore = LayoutSlice &
   TabsSlice &
   ProjectNavSlice &
-  SaveStatusSlice;
+  SaveStatusSlice &
+  ReadabilitySlice;
 
 const WORKSPACE_STORAGE_KEY = "vault-workspace";
 
@@ -32,7 +37,8 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
       ...createLayoutSlice(...args),
       ...createTabsSlice(...args),
       ...createProjectNavSlice(...args),
-      ...createSaveStatusSlice(...args)
+      ...createSaveStatusSlice(...args),
+      ...createReadabilitySlice(...args)
     }),
     {
       name: WORKSPACE_STORAGE_KEY,

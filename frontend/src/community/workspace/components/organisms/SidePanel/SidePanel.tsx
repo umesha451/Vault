@@ -3,6 +3,8 @@ import { FC, KeyboardEvent, useRef } from "react";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
+import ReadabilityPanel from "~community/readability/components/organisms/ReadabilityPanel/ReadabilityPanel";
+import useActiveReadabilityReport from "~community/readability/hooks/useActiveReadabilityReport";
 import { SidePanelView } from "~community/workspace/enums/SidePanelView";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
@@ -39,6 +41,15 @@ const SidePanel: FC = () => {
   const sidePanelView = useWorkspaceStore((state) => state.sidePanelView);
   const setSidePanelView = useWorkspaceStore((state) => state.setSidePanelView);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const readabilityText = useTranslator("readabilityModule", "panel");
+  const report = useActiveReadabilityReport();
+  const grade = report && report.grade !== null ? report.grade : null;
+
+  // The Readability tab shows the grade ("G8") once an article has text.
+  const getTabLabel = (item: ViewConfig): string =>
+    item.view === SidePanelView.READABILITY && grade !== null
+      ? readabilityText(["tabAriaLabel"], { grade })
+      : translateText([item.labelKey]);
 
   const activeIndex = VIEWS.findIndex((item) => item.view === sidePanelView);
   const activeConfig = VIEWS[activeIndex];
@@ -79,8 +90,8 @@ const SidePanel: FC = () => {
                 id={`side-panel-tab-${item.view}`}
                 aria-selected={isSelected}
                 aria-controls={`side-panel-view-${item.view}`}
-                aria-label={translateText([item.labelKey])}
-                title={translateText([item.labelKey])}
+                aria-label={getTabLabel(item)}
+                title={getTabLabel(item)}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSidePanelView(item.view)}
                 onKeyDown={handleTabKeyDown}
@@ -92,6 +103,11 @@ const SidePanel: FC = () => {
                 ].join(" ")}
               >
                 <Icon name={item.icon} size={18} />
+                {item.view === SidePanelView.READABILITY && grade !== null && (
+                  <span aria-hidden="true">
+                    {readabilityText(["tabLabel"], { grade })}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -102,9 +118,15 @@ const SidePanel: FC = () => {
         role="tabpanel"
         id={`side-panel-view-${activeConfig.view}`}
         aria-labelledby={`side-panel-tab-${activeConfig.view}`}
-        className="flex min-h-0 flex-[1_1_0] items-center justify-center p-6 text-center text-label text-text-faint"
+        className="flex min-h-0 flex-[1_1_0] flex-col"
       >
-        {translateText([activeConfig.emptyKey])}
+        {activeConfig.view === SidePanelView.READABILITY ? (
+          <ReadabilityPanel />
+        ) : (
+          <p className="m-0 flex flex-1 items-center justify-center p-6 text-center text-label text-text-faint">
+            {translateText([activeConfig.emptyKey])}
+          </p>
+        )}
       </div>
     </aside>
   );

@@ -87,7 +87,12 @@ const EditorPane: FC = () => {
         </div>
       </div>
 
-      <div className="min-h-0 flex-[1_1_0] overflow-y-auto max-wide:flex-auto">
+      <div
+        className={[
+          "min-h-0 flex-[1_1_0] overflow-y-auto max-wide:flex-auto",
+          isHighlightOn ? "" : "highlights-off"
+        ].join(" ")}
+      >
         {activeTab ? (
           <ArticleEditor
             key={getTabKey(activeTab)}
