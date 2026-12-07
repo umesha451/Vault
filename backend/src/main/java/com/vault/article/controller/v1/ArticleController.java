@@ -3,6 +3,7 @@ package com.vault.article.controller.v1;
 import com.vault.article.payload.request.CreateArticleRequestDto;
 import com.vault.article.payload.request.UpdateArticlePatchRequestDto;
 import com.vault.article.service.CreateArticleService;
+import com.vault.article.service.DeleteArticleService;
 import com.vault.article.service.GetArticleService;
 import com.vault.article.service.UpdateArticleService;
 import com.vault.common.payload.response.ResponseEntityDto;
@@ -13,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +35,8 @@ public class ArticleController {
 
 	private final UpdateArticleService updateArticleService;
 
+	private final DeleteArticleService deleteArticleService;
+
 	@Operation(summary = "Create article", description = "Creates an untitled article in a project")
 	@PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<ResponseEntityDto> createArticle(@Valid @RequestBody CreateArticleRequestDto requestDto) {
@@ -52,6 +56,13 @@ public class ArticleController {
 	public ResponseEntity<ResponseEntityDto> updateArticle(@PathVariable Long id,
 			@Valid @RequestBody UpdateArticlePatchRequestDto requestDto) {
 		ResponseEntityDto response = updateArticleService.updateArticle(id, requestDto);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+	@Operation(summary = "Delete article", description = "Soft deletes an article")
+	@DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<ResponseEntityDto> deleteArticle(@PathVariable Long id) {
+		ResponseEntityDto response = deleteArticleService.deleteArticle(id);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 

@@ -53,6 +53,8 @@
   --color-accent-logo: #b9a4ff;
   --color-primary: #6d4ae8;
   --color-danger: #f87171;
+  --color-danger-strong: #b42318;
+  --color-black: #000000;
 
   --color-highlight-yellow: rgba(234, 179, 8, 0.2);
   --color-highlight-red: rgba(239, 68, 68, 0.2);

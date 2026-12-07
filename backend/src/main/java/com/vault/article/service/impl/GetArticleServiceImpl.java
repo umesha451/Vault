@@ -35,7 +35,8 @@ public class GetArticleServiceImpl implements GetArticleService {
 		log.info("getArticle: execution started");
 
 		User currentUser = currentUserService.getCurrentUser();
-		Article article = articleDao.findByIdAndProject_OwnerIdAndIsActiveTrue(id, currentUser.getId())
+		Article article = articleDao
+			.findByIdAndIsActiveTrueAndProject_OwnerIdAndProject_IsActiveTrue(id, currentUser.getId())
 			.orElseThrow(() -> new EntityNotFoundException(ArticleMessageConstant.ARTICLE_ERROR_ARTICLE_NOT_FOUND));
 
 		GetArticleResponseDto response = articleMapper.articleToGetArticleResponseDto(article);

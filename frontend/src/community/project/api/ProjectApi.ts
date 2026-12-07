@@ -7,6 +7,8 @@ import {
 } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 
+import { articleQueryKeys } from "~community/article/api/utils/QueryKeys";
+import { AcknowledgementResponse } from "~community/common/types/CommonTypes";
 import authFetch from "~community/common/utils/axiosInterceptor";
 import { projectEndpoints } from "~community/project/api/utils/ApiEndpoints";
 import { projectQueryKeys } from "~community/project/api/utils/QueryKeys";
@@ -15,7 +17,10 @@ import {
   CreateProjectResponse,
   CreatedProject,
   ProjectTree,
-  ProjectTreeResponse
+  ProjectTreeResponse,
+  UpdateProjectResponse,
+  UpdateProjectVariables,
+  UpdatedProject
 } from "~community/project/types/ProjectTypes";
 
 const getProjectTree = async (): Promise<ProjectTree> => {
@@ -53,6 +58,57 @@ export const useCreateProject = (
     onSuccess: async (project) => {
       await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
       onSuccess(project);
+    },
+    onError
+  });
+};
+
+const updateProject = async ({
+  id,
+  payload
+}: UpdateProjectVariables): Promise<UpdatedProject> => {
+  const response = await authFetch.patch<UpdateProjectResponse>(
+    projectEndpoints.UPDATE_PROJECT(id),
+    payload
+  );
+  return response.data.results[0];
+};
+
+export const useUpdateProject = (
+  onSuccess: () => void,
+  onError: (error: AxiosError) => void
+): UseMutationResult<UpdatedProject, AxiosError, UpdateProjectVariables> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateProject,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
+      onSuccess();
+    },
+    onError
+  });
+};
+
+const deleteProject = async (id: number): Promise<AcknowledgementResponse> => {
+  const response = await authFetch.delete<AcknowledgementResponse>(
+    projectEndpoints.DELETE_PROJECT(id)
+  );
+  return response.data;
+};
+
+export const useDeleteProject = (
+  onSuccess: () => void,
+  onError: (error: AxiosError) => void
+): UseMutationResult<AcknowledgementResponse, AxiosError, number> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteProject,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
+      queryClient.removeQueries({ queryKey: articleQueryKeys.ALL });
+      onSuccess();
     },
     onError
   });

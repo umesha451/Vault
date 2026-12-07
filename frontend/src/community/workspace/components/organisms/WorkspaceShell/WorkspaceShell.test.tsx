@@ -70,13 +70,35 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
         return ok(article);
       }
     ),
-    patch: jest.fn((url: string, payload: { title?: string }) => {
+    patch: jest.fn(
+      (url: string, payload: { title?: string; name?: string }) => {
+        const id = Number(url.split("/").pop());
+        if (url.startsWith("/v1/projects/")) {
+          const project = fakeDb.projects.find((item) => item.id === id);
+          if (!project) return Promise.reject(new Error("not found"));
+          project.name = payload.name as string;
+          return ok({ id, name: project.name });
+        }
+        const article = fakeDb.articles.find((item) => item.id === id);
+        if (!article) return Promise.reject(new Error("not found"));
+        Object.assign(article, payload, {
+          updatedAt: new Date().toISOString()
+        });
+        fakeDb.patches.push({ id, payload });
+        return ok({ id, title: article.title, updatedAt: article.updatedAt });
+      }
+    ),
+    delete: jest.fn((url: string) => {
       const id = Number(url.split("/").pop());
-      const article = fakeDb.articles.find((item) => item.id === id);
-      if (!article) return Promise.reject(new Error("not found"));
-      Object.assign(article, payload, { updatedAt: new Date().toISOString() });
-      fakeDb.patches.push({ id, payload });
-      return ok({ id, title: article.title, updatedAt: article.updatedAt });
+      if (url.startsWith("/v1/projects/")) {
+        fakeDb.projects = fakeDb.projects.filter((item) => item.id !== id);
+        fakeDb.articles = fakeDb.articles.filter(
+          (item) => item.projectId !== id
+        );
+        return ok({ message: "Project deleted." });
+      }
+      fakeDb.articles = fakeDb.articles.filter((item) => item.id !== id);
+      return ok({ message: "Article deleted." });
     })
   }
 }));
@@ -157,7 +179,7 @@ describe("WorkspaceShell", () => {
       "Essays{Enter}"
     );
     expect(
-      await screen.findByRole("button", { name: /Essays/ })
+      await screen.findByRole("button", { name: /^Essays/ })
     ).toBeInTheDocument();
 
     await user.click(screen.getAllByRole("button", { name: /New article/ })[0]);
@@ -188,7 +210,7 @@ describe("WorkspaceShell", () => {
     seedProject("Essays", ["Alpha", "Beta", "Gamma"]);
     renderShell();
 
-    await user.click(await screen.findByRole("button", { name: /Essays/ }));
+    await user.click(await screen.findByRole("button", { name: /^Essays/ }));
     for (const title of ["Alpha", "Beta", "Gamma"]) {
       await user.click(screen.getByRole("button", { name: title }));
     }
@@ -276,7 +298,7 @@ describe("WorkspaceShell", () => {
     seedProject("Essays", ["Alpha"]);
     renderShell();
 
-    await user.click(await screen.findByRole("button", { name: /Essays/ }));
+    await user.click(await screen.findByRole("button", { name: /^Essays/ }));
     await user.click(screen.getByRole("button", { name: "Alpha" }));
     await user.click(
       await screen.findByRole("button", { name: "Close tab: Alpha" })
@@ -327,5 +349,111 @@ describe("WorkspaceShell", () => {
       "aria-selected",
       "true"
     );
+  });
+
+  it("reopens the last closed tab with Alt+Shift+T and closes with Alt+W", async () => {
+    const user = userEvent.setup();
+    seedProject("Essays", ["Alpha"]);
+    renderShell();
+
+    await user.click(await screen.findByRole("button", { name: /^Essays/ }));
+    await user.click(screen.getByRole("button", { name: "Alpha" }));
+    expect(
+      await screen.findByRole("tab", { name: "Alpha" })
+    ).toBeInTheDocument();
+
+    await user.keyboard("{Alt>}w{/Alt}");
+    expect(
+      screen.queryByRole("tab", { name: "Alpha" })
+    ).not.toBeInTheDocument();
+
+    await user.keyboard("{Alt>}{Shift>}T{/Shift}{/Alt}");
+    expect(
+      await screen.findByRole("tab", { name: "Alpha" })
+    ).toBeInTheDocument();
+  });
+
+  it("renames a project from its ⋯ menu", async () => {
+    const user = userEvent.setup();
+    seedProject("Essays");
+    renderShell();
+
+    await user.click(
+      await screen.findByRole("button", { name: "More actions for Essays" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+    const field = screen.getByRole("textbox", { name: "Project name" });
+    await user.clear(field);
+    await user.type(field, "Long reads{Enter}");
+
+    expect(
+      await screen.findByRole("button", { name: /^Long reads/ })
+    ).toBeInTheDocument();
+    expect(fakeDb.projects[0].name).toBe("Long reads");
+  });
+
+  it("closes the ⋯ menu with Escape and returns focus to its button", async () => {
+    const user = userEvent.setup();
+    seedProject("Essays");
+    renderShell();
+
+    const trigger = await screen.findByRole("button", {
+      name: "More actions for Essays"
+    });
+    await user.click(trigger);
+    expect(screen.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
+
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("deletes an open article after confirming, and closes its tab", async () => {
+    const user = userEvent.setup();
+    seedProject("Essays", ["Alpha", "Beta"]);
+    renderShell();
+
+    await user.click(await screen.findByRole("button", { name: /^Essays/ }));
+    await user.click(screen.getByRole("button", { name: "Alpha" }));
+    expect(
+      await screen.findByRole("tab", { name: "Alpha" })
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "More actions for Alpha" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(screen.getByText("Delete “Alpha”?")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("Article deleted")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("tab", { name: "Alpha" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Alpha" })
+    ).not.toBeInTheDocument();
+    expect(fakeDb.articles.map((item) => item.title)).toEqual(["Beta"]);
+  });
+
+  it("cancelling the delete dialog keeps the project", async () => {
+    const user = userEvent.setup();
+    seedProject("Essays", ["Alpha"]);
+    renderShell();
+
+    await user.click(
+      await screen.findByRole("button", { name: "More actions for Essays" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(
+      screen.getByText("Its 1 article will be deleted too.")
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText("Delete “Essays”?")).not.toBeInTheDocument();
+    expect(fakeDb.projects).toHaveLength(1);
   });
 });

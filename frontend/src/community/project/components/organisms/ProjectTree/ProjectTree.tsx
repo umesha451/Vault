@@ -1,15 +1,39 @@
-import { FC } from "react";
+import { FC, useState } from "react";
 
+import { useDeleteArticle } from "~community/article/api/ArticleApi";
+import ConfirmDialog, {
+  ConfirmDialogContent
+} from "~community/common/components/organisms/ConfirmDialog/ConfirmDialog";
+import { ToastType } from "~community/common/enums/ToastType";
+import useApiErrorToast from "~community/common/hooks/useApiErrorToast";
+import useToast from "~community/common/hooks/useToast";
 import useTranslator from "~community/common/hooks/useTranslator";
-import { useGetProjectTree } from "~community/project/api/ProjectApi";
+import {
+  useDeleteProject,
+  useGetProjectTree,
+  useUpdateProject
+} from "~community/project/api/ProjectApi";
 import ProjectTreeItem from "~community/project/components/molecules/ProjectTreeItem/ProjectTreeItem";
+import {
+  ProjectTreeArticle,
+  ProjectTreeProject
+} from "~community/project/types/ProjectTypes";
 import { TabKind } from "~community/workspace/enums/TabKind";
 import useActiveTab from "~community/workspace/hooks/useActiveTab";
 import useOpenArticle from "~community/workspace/hooks/useOpenArticle";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
+type PendingDelete =
+  | { kind: "PROJECT"; project: ProjectTreeProject }
+  | { kind: "ARTICLE"; article: ProjectTreeArticle };
+
+/** Project tree with rename and delete. Deleting asks for confirmation first. */
 const ProjectTree: FC = () => {
   const translateText = useTranslator("workspaceModule", "nav");
+  const treeText = useTranslator("projectModule", "tree");
+  const articleText = useTranslator("articleModule");
+  const showErrorToast = useApiErrorToast();
+  const { setToastMessage } = useToast();
   const { data: tree } = useGetProjectTree();
   const expandedProjectIds = useWorkspaceStore(
     (state) => state.expandedProjectIds
@@ -17,12 +41,42 @@ const ProjectTree: FC = () => {
   const selectedProjectId = useWorkspaceStore(
     (state) => state.selectedProjectId
   );
-  const activeTab = useActiveTab();
   const toggleProjectExpanded = useWorkspaceStore(
     (state) => state.toggleProjectExpanded
   );
   const selectProject = useWorkspaceStore((state) => state.selectProject);
+  const forgetTabs = useWorkspaceStore((state) => state.forgetTabs);
+  const activeTab = useActiveTab();
   const openArticle = useOpenArticle();
+  const [renamingProjectId, setRenamingProjectId] = useState<number | null>(
+    null
+  );
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(
+    null
+  );
+
+  const showDeletedToast = (key: string): void => {
+    setPendingDelete(null);
+    setToastMessage({ toastType: ToastType.SUCCESS, title: treeText([key]) });
+  };
+
+  const handleDeleteError: typeof showErrorToast = (error) => {
+    setPendingDelete(null);
+    showErrorToast(error);
+  };
+
+  const updateProject = useUpdateProject(
+    () => setRenamingProjectId(null),
+    showErrorToast
+  );
+  const deleteProject = useDeleteProject(
+    () => showDeletedToast("projectDeleted"),
+    handleDeleteError
+  );
+  const deleteArticle = useDeleteArticle(
+    () => showDeletedToast("articleDeleted"),
+    handleDeleteError
+  );
 
   const activeArticleId =
     activeTab && activeTab.kind === TabKind.ARTICLE ? activeTab.id : null;
@@ -30,6 +84,48 @@ const ProjectTree: FC = () => {
   const handleToggle = (projectId: number): void => {
     selectProject(projectId);
     toggleProjectExpanded(projectId);
+  };
+
+  const handleRename = (projectId: number, name: string): void => {
+    updateProject.mutate({ id: projectId, payload: { name } });
+  };
+
+  // Tabs of the deleted item are dropped first, so an open editor's last autosave
+  // reaches the server before the delete does.
+  const handleConfirmDelete = (): void => {
+    if (!pendingDelete) return;
+    if (pendingDelete.kind === "PROJECT") {
+      const projectId = pendingDelete.project.id;
+      forgetTabs((tab) => tab.projectId === projectId);
+      deleteProject.mutate(projectId);
+      return;
+    }
+    const articleId = pendingDelete.article.id;
+    forgetTabs((tab) => tab.kind === TabKind.ARTICLE && tab.id === articleId);
+    deleteArticle.mutate(articleId);
+  };
+
+  const getDialogContent = (): ConfirmDialogContent | null => {
+    if (!pendingDelete) return null;
+    if (pendingDelete.kind === "PROJECT") {
+      const count = pendingDelete.project.articles.length;
+      return {
+        title: treeText(["deleteProjectTitle"], {
+          name: pendingDelete.project.name
+        }),
+        description:
+          count > 0
+            ? treeText(["deleteProjectDescription"], { count })
+            : treeText(["deleteEmptyProjectDescription"])
+      };
+    }
+    const title = pendingDelete.article.title;
+    return {
+      title: treeText(["deleteArticleTitle"], {
+        title: title.length > 0 ? title : articleText(["untitled"])
+      }),
+      description: treeText(["deleteArticleDescription"])
+    };
   };
 
   if (!tree) return null;
@@ -43,19 +139,40 @@ const ProjectTree: FC = () => {
   }
 
   return (
-    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
-      {tree.projects.map((project) => (
-        <ProjectTreeItem
-          key={project.id}
-          project={project}
-          isExpanded={expandedProjectIds.includes(project.id)}
-          isSelected={project.id === selectedProjectId}
-          activeArticleId={activeArticleId}
-          onToggle={handleToggle}
-          onOpenArticle={openArticle}
-        />
-      ))}
-    </ul>
+    <>
+      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+        {tree.projects.map((project) => (
+          <ProjectTreeItem
+            key={project.id}
+            project={project}
+            isExpanded={expandedProjectIds.includes(project.id)}
+            isSelected={project.id === selectedProjectId}
+            activeArticleId={activeArticleId}
+            isRenaming={project.id === renamingProjectId}
+            isRenamePending={updateProject.isPending}
+            onToggle={handleToggle}
+            onOpenArticle={openArticle}
+            onStartRename={setRenamingProjectId}
+            onRename={handleRename}
+            onCancelRename={() => setRenamingProjectId(null)}
+            onDeleteProject={(item) =>
+              setPendingDelete({ kind: "PROJECT", project: item })
+            }
+            onDeleteArticle={(item) =>
+              setPendingDelete({ kind: "ARTICLE", article: item })
+            }
+          />
+        ))}
+      </ul>
+      <ConfirmDialog
+        content={getDialogContent()}
+        confirmLabel={treeText(["delete"])}
+        cancelLabel={treeText(["cancel"])}
+        isPending={deleteProject.isPending || deleteArticle.isPending}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setPendingDelete(null)}
+      />
+    </>
   );
 };
 

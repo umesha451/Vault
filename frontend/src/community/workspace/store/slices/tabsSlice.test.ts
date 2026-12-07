@@ -84,6 +84,27 @@ describe("tabsSlice", () => {
     ]);
   });
 
+  it("forgets deleted tabs from open and closed lists and moves the active tab", () => {
+    const store = createStore();
+    store.getState().openTab({ kind: TabKind.ARTICLE, id: 1, projectId: 1 });
+    store.getState().openTab({ kind: TabKind.ARTICLE, id: 2, projectId: 2 });
+    store.getState().openTab({ kind: TabKind.ARTICLE, id: 3, projectId: 2 });
+    store.getState().openTab({ kind: TabKind.ARTICLE, id: 4, projectId: 1 });
+    store.getState().closeTab("ARTICLE:4");
+    store.getState().activateTab("ARTICLE:2");
+
+    store.getState().forgetTabs((item) => item.projectId === 2);
+
+    expect(keys(store.getState())).toEqual(["ARTICLE:1"]);
+    expect(store.getState().activeTabKey).toBe("ARTICLE:1");
+    expect(store.getState().closedTabs).toHaveLength(1);
+
+    store.getState().forgetTabs((item) => item.projectId === 1);
+    expect(store.getState().tabs).toHaveLength(0);
+    expect(store.getState().closedTabs).toHaveLength(0);
+    expect(store.getState().activeTabKey).toBeNull();
+  });
+
   it("does nothing when there is no closed tab", () => {
     const store = createStore();
     store.getState().openTab(tab(1));

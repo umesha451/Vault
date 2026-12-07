@@ -12,7 +12,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -71,6 +73,55 @@ class ProjectControllerIntegrationTest {
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.status").value("unsuccessful"))
 			.andExpect(jsonPath("$.results[0].messageKey").value("COMMON_ERROR_VALIDATION"));
+	}
+
+	@Test
+	@DisplayName("PATCH /v1/projects/{id} renames a project")
+	void renameProject() throws Exception {
+		Integer projectId = createProject("Essays");
+
+		mockMvc
+			.perform(patch("/v1/projects/" + projectId).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"name\":\" Long reads \"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.results[0].name").value("Long reads"));
+
+		mockMvc.perform(get("/v1/projects")).andExpect(jsonPath("$.results[0].projects[0].name").value("Long reads"));
+	}
+
+	@Test
+	@DisplayName("DELETE /v1/projects/{id} hides the project and its articles")
+	void deleteProjectHidesItAndItsArticles() throws Exception {
+		Integer projectId = createProject("Essays");
+		String article = mockMvc
+			.perform(post("/v1/articles").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"projectId\":" + projectId + "}"))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		Integer articleId = JsonPath.read(article, "$.results[0].id");
+
+		mockMvc.perform(delete("/v1/projects/" + projectId))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.results[0].message").value("Project deleted."));
+
+		mockMvc.perform(get("/v1/projects")).andExpect(jsonPath("$.results[0].projects", hasSize(0)));
+		mockMvc.perform(get("/v1/articles/" + articleId))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.results[0].messageKey").value("ARTICLE_ERROR_ARTICLE_NOT_FOUND"));
+		mockMvc.perform(delete("/v1/projects/" + projectId))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.results[0].messageKey").value("PROJECT_ERROR_PROJECT_NOT_FOUND"));
+	}
+
+	private Integer createProject(String name) throws Exception {
+		String created = mockMvc
+			.perform(
+					post("/v1/projects").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"" + name + "\"}"))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		return JsonPath.read(created, "$.results[0].id");
 	}
 
 }

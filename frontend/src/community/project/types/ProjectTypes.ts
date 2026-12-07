@@ -31,6 +31,20 @@ export interface CreateProjectResponse {
   results: CreatedProject[];
 }
 
-export interface NewProjectFormData {
+export interface UpdateProjectVariables {
+  id: number;
+  payload: { name: string };
+}
+
+export interface UpdatedProject {
+  id: number;
+  name: string;
+}
+
+export interface UpdateProjectResponse {
+  results: UpdatedProject[];
+}
+
+export interface ProjectNameFormData {
   name: string;
 }
