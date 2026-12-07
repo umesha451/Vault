@@ -7,6 +7,8 @@
     "genericTitle": "Something went wrong",
     "genericDescription": "Please try again.",
     "resourceNotFound": "That item no longer exists.",
-    "validation": "Some fields are invalid."
+    "validation": "Some fields are invalid.",
+    "projectNotFound": "That project no longer exists.",
+    "articleNotFound": "That article no longer exists."
   }
 }

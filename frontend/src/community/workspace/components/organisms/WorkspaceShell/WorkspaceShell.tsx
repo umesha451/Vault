@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, useEffect } from "react";
 
 import EditorPane from "~community/workspace/components/organisms/EditorPane/EditorPane";
 import LeftNav from "~community/workspace/components/organisms/LeftNav/LeftNav";
@@ -11,6 +11,11 @@ const WorkspaceShell: FC = () => {
   const isFocusMode = useWorkspaceStore((state) => state.isFocusMode);
   const isSidePanelOpen = useWorkspaceStore((state) => state.isSidePanelOpen);
   useWorkspaceShortcuts();
+
+  // Restore open tabs and layout from the last visit (client only).
+  useEffect(() => {
+    useWorkspaceStore.persist.rehydrate();
+  }, []);
 
   return (
     <div className="relative flex h-screen overflow-hidden bg-bg text-text max-wide:h-auto max-wide:flex-wrap">

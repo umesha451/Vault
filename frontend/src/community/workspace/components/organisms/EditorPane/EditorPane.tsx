@@ -1,10 +1,17 @@
 import { FC } from "react";
 
+import SaveStatus from "~community/article/components/molecules/SaveStatus/SaveStatus";
+import ArticleEditor from "~community/article/components/organisms/ArticleEditor/ArticleEditor";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
+import EditorEmptyState from "~community/workspace/components/molecules/EditorEmptyState/EditorEmptyState";
+import TabBar from "~community/workspace/components/organisms/TabBar/TabBar";
+import useActiveTab from "~community/workspace/hooks/useActiveTab";
+import useCloseTab from "~community/workspace/hooks/useCloseTab";
 import useToggleSidePanel from "~community/workspace/hooks/useToggleSidePanel";
+import { getTabKey } from "~community/workspace/store/slices/tabsSlice";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 const EditorPane: FC = () => {
@@ -17,6 +24,8 @@ const EditorPane: FC = () => {
   const toggleComments = useWorkspaceStore((state) => state.toggleComments);
   const setFocusMode = useWorkspaceStore((state) => state.setFocusMode);
   const toggleSidePanel = useToggleSidePanel();
+  const closeTab = useCloseTab();
+  const activeTab = useActiveTab();
 
   const isSidePanelVisible = isSidePanelOpen && !isFocusMode;
 
@@ -30,12 +39,9 @@ const EditorPane: FC = () => {
       className="flex min-w-0 flex-[1_1_0] flex-col max-wide:basis-full"
     >
       <div className="flex h-[46px] items-end gap-0.5 border-b border-border bg-panel px-2">
-        <div
-          role="tablist"
-          aria-label={translateText(["openArticles"])}
-          className="flex min-w-0 gap-0.5 overflow-x-auto"
-        />
+        <TabBar />
         <div className="flex-1" />
+        {activeTab && <SaveStatus articleId={activeTab.id} />}
         <div className="mb-1.5 flex items-center gap-0.5">
           <IconButton
             label={translateText([
@@ -82,14 +88,15 @@ const EditorPane: FC = () => {
       </div>
 
       <div className="min-h-0 flex-[1_1_0] overflow-y-auto max-wide:flex-auto">
-        <div className="flex h-full min-h-80 flex-col items-center justify-center gap-3.5 p-6 text-center text-text-muted">
-          <h1 className="m-0 font-serif text-title font-normal text-text">
-            {translateText(["noArticlesOpen"])}
-          </h1>
-          <p className="m-0 text-label text-text-faint">
-            {translateText(["noArticlesHint"])}
-          </p>
-        </div>
+        {activeTab ? (
+          <ArticleEditor
+            key={getTabKey(activeTab)}
+            articleId={activeTab.id}
+            onCloseTab={() => closeTab(getTabKey(activeTab))}
+          />
+        ) : (
+          <EditorEmptyState />
+        )}
       </div>
     </section>
   );

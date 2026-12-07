@@ -4,3 +4,7 @@ databaseChangeLog:
       file: db/changelog/ddl-script/vault-ddl-script-v1-user.sql
   - include:
       file: db/changelog/dml-script/vault-dml-script-v1-seed-user.sql
+  - include:
+      file: db/changelog/ddl-script/vault-ddl-script-v1-project.sql
+  - include:
+      file: db/changelog/ddl-script/vault-ddl-script-v1-article.sql

@@ -1,0 +1,17 @@
+{
+  "untitled": "Untitled article",
+  "editor": {
+    "titleLabel": "Article title",
+    "titlePlaceholder": "Untitled article",
+    "bodyLabel": "Article body",
+    "bodyPlaceholder": "Start writing…",
+    "loadFailed": "This article could not be opened.",
+    "closeTab": "Close tab"
+  },
+  "saveStatus": {
+    "saving": "Saving…",
+    "notSaved": "Not saved",
+    "saved": "Saved · {{time}}",
+    "justNow": "just now"
+  }
+}
