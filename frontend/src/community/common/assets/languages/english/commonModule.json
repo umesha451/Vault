@@ -1,0 +1,12 @@
+{
+  "toast": {
+    "dismiss": "Dismiss",
+    "undo": "Undo"
+  },
+  "errors": {
+    "genericTitle": "Something went wrong",
+    "genericDescription": "Please try again.",
+    "resourceNotFound": "That item no longer exists.",
+    "validation": "Some fields are invalid."
+  }
+}
