@@ -1,0 +1,35 @@
+{
+  "nav": {
+    "label": "Projects",
+    "appName": "Vault",
+    "projectsHeading": "Projects",
+    "noProjects": "No projects yet.",
+    "collapse": "Collapse projects",
+    "expand": "Expand projects"
+  },
+  "editor": {
+    "label": "Editor",
+    "openArticles": "Open articles",
+    "noArticlesOpen": "No articles open",
+    "noArticlesHint": "Projects and articles arrive in the next phase.",
+    "highlightsOn": "Hide highlight colours",
+    "highlightsOff": "Show highlight colours",
+    "commentsOn": "Hide comments",
+    "commentsOff": "Show comments",
+    "enterFocusMode": "Focus mode",
+    "exitFocusMode": "Exit focus mode",
+    "hideSidePanel": "Hide side panel (Ctrl+Alt+B)",
+    "showSidePanel": "Show side panel (Ctrl+Alt+B)"
+  },
+  "sidePanel": {
+    "label": "Inspo, comments and readability",
+    "viewsLabel": "Side panel view",
+    "readability": "Readability",
+    "inspo": "Inspo",
+    "comments": "Comments",
+    "readabilityEmpty": "Open an article to see its readability report.",
+    "inspoEmpty": "Open an article to see its inspiration graph.",
+    "commentsEmpty": "No comments yet.",
+    "hiddenToast": "Side panel hidden"
+  }
+}

@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: vault
+  datasource:
+    url: ${VAULT_DB_URL:jdbc:postgresql://localhost:5432/vault}
+    username: ${VAULT_DB_USERNAME:vault}
+    password: ${VAULT_DB_PASSWORD:vault}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog.yml
+  messages:
+    basename: messages/vault-messages
+    use-code-as-default-message: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+vault:
+  single-user-email: ${VAULT_SINGLE_USER_EMAIL:me@vault.local}
+  cors-allowed-origins:
+    - ${VAULT_FRONTEND_ORIGIN:http://localhost:3000}
