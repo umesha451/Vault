@@ -55,7 +55,9 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="18" r="2.5" />
       <path d="M8.3 7 15.6 7M7.3 8.2l3.5 7.6M16.9 9.3l-3.6 6.6" />
     </>
-  )
+  ),
+  [IconName.CHEVRON_RIGHT]: <path d="m9 18 6-6-6-6" />,
+  [IconName.CHEVRON_DOWN]: <path d="m6 9 6 6 6-6" />
 };
 
 const Icon: FC<Props> = ({ name, size = 16, strokeWidth = 1.8 }) => (

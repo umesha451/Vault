@@ -1,0 +1,10 @@
+{
+  "newProjectForm": {
+    "label": "Project name",
+    "placeholder": "Project name",
+    "create": "Create",
+    "cancel": "Cancel",
+    "nameRequired": "Enter a project name.",
+    "nameTooLong": "Use {{max}} characters or fewer."
+  }
+}

@@ -1,0 +1,75 @@
+package com.vault.project.repository.impl;
+
+import com.vault.article.model.Article;
+import com.vault.article.model.Article_;
+import com.vault.project.model.Project;
+import com.vault.project.model.Project_;
+import com.vault.project.payload.response.ProjectTreeResponseDto;
+import com.vault.project.payload.response.ProjectTreeResponseDto.ProjectTreeArticleDto;
+import com.vault.project.payload.response.ProjectTreeResponseDto.ProjectTreeProjectDto;
+import com.vault.project.repository.ProjectRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Root;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+@Repository
+@RequiredArgsConstructor
+public class ProjectRepositoryImpl implements ProjectRepository {
+
+	private static final String PROJECT_ID = "projectId";
+
+	private static final String PROJECT_NAME = "projectName";
+
+	private static final String ARTICLE_ID = "articleId";
+
+	private static final String ARTICLE_TITLE = "articleTitle";
+
+	private final EntityManager entityManager;
+
+	@Override
+	public ProjectTreeResponseDto findProjectTree(Long ownerId) {
+		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+		CriteriaQuery<Tuple> query = criteriaBuilder.createTupleQuery();
+		Root<Project> project = query.from(Project.class);
+		Join<Project, Article> article = project.join(Project_.articles, JoinType.LEFT);
+		article.on(criteriaBuilder.isTrue(article.get(Article_.isActive)));
+
+		query
+			.multiselect(project.get(Project_.id).alias(PROJECT_ID), project.get(Project_.name).alias(PROJECT_NAME),
+					article.get(Article_.id).alias(ARTICLE_ID), article.get(Article_.title).alias(ARTICLE_TITLE))
+			.where(criteriaBuilder.equal(project.get(Project_.ownerId), ownerId),
+					criteriaBuilder.isTrue(project.get(Project_.isActive)))
+			.orderBy(criteriaBuilder.asc(project.get(Project_.createdAt)),
+					criteriaBuilder.asc(project.get(Project_.id)), criteriaBuilder.asc(article.get(Article_.createdAt)),
+					criteriaBuilder.asc(article.get(Article_.id)));
+
+		List<Tuple> rows = entityManager.createQuery(query).getResultList();
+		return toTree(rows);
+	}
+
+	private ProjectTreeResponseDto toTree(List<Tuple> rows) {
+		Map<Long, ProjectTreeProjectDto> projects = new LinkedHashMap<>();
+		for (Tuple row : rows) {
+			ProjectTreeProjectDto projectDto = projects.computeIfAbsent(row.get(PROJECT_ID, Long.class),
+					id -> new ProjectTreeProjectDto(id, row.get(PROJECT_NAME, String.class), new ArrayList<>()));
+			Long articleId = row.get(ARTICLE_ID, Long.class);
+			if (articleId != null) {
+				projectDto.getArticles()
+					.add(new ProjectTreeArticleDto(articleId, row.get(ARTICLE_TITLE, String.class)));
+			}
+		}
+		return new ProjectTreeResponseDto(new ArrayList<>(projects.values()));
+	}
+
+}

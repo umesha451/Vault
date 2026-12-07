@@ -1,0 +1,107 @@
+import {
+  UseMutationResult,
+  UseQueryResult,
+  useMutation,
+  useQuery,
+  useQueryClient
+} from "@tanstack/react-query";
+import { AxiosError } from "axios";
+
+import { articleEndpoints } from "~community/article/api/utils/ApiEndpoints";
+import { articleQueryKeys } from "~community/article/api/utils/QueryKeys";
+import {
+  Article,
+  CreateArticlePayload,
+  CreateArticleResponse,
+  CreatedArticle,
+  GetArticleResponse,
+  UpdateArticleResponse,
+  UpdateArticleVariables,
+  UpdatedArticle
+} from "~community/article/types/ArticleTypes";
+import authFetch from "~community/common/utils/axiosInterceptor";
+import { projectQueryKeys } from "~community/project/api/utils/QueryKeys";
+
+const getArticle = async (id: number): Promise<Article> => {
+  const response = await authFetch.get<GetArticleResponse>(
+    articleEndpoints.GET_ARTICLE(id)
+  );
+  return response.data.results[0];
+};
+
+export const useGetArticle = (id: number): UseQueryResult<Article> =>
+  useQuery({
+    queryKey: articleQueryKeys.DETAIL(id),
+    queryFn: () => getArticle(id),
+    refetchOnWindowFocus: false,
+    retry: false
+  });
+
+const createArticle = async (
+  payload: CreateArticlePayload
+): Promise<CreatedArticle> => {
+  const response = await authFetch.post<CreateArticleResponse>(
+    articleEndpoints.CREATE_ARTICLE,
+    payload
+  );
+  return response.data.results[0];
+};
+
+export const useCreateArticle = (
+  onSuccess: (article: CreatedArticle) => void,
+  onError: (error: AxiosError) => void
+): UseMutationResult<CreatedArticle, AxiosError, CreateArticlePayload> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createArticle,
+    onSuccess: async (article) => {
+      await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
+      onSuccess(article);
+    },
+    onError
+  });
+};
+
+const updateArticle = async ({
+  id,
+  payload
+}: UpdateArticleVariables): Promise<UpdatedArticle> => {
+  const response = await authFetch.patch<UpdateArticleResponse>(
+    articleEndpoints.UPDATE_ARTICLE(id),
+    payload
+  );
+  return response.data.results[0];
+};
+
+/**
+ * Autosave. The article's cached copy is patched in place instead of refetched, so the
+ * open editor is not reset; the project tree is refreshed only when the title changed.
+ */
+export const useUpdateArticle = (
+  onSuccess: (article: UpdatedArticle) => void,
+  onError: (error: AxiosError) => void
+): UseMutationResult<UpdatedArticle, AxiosError, UpdateArticleVariables> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateArticle,
+    onSuccess: async (updated, { id, payload }) => {
+      queryClient.setQueryData<Article>(
+        articleQueryKeys.DETAIL(id),
+        (cached) =>
+          cached && {
+            ...cached,
+            ...payload,
+            title: updated.title,
+            updatedAt: updated.updatedAt
+          }
+      );
+      if ("title" in payload) {
+        await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
+      }
+      onSuccess(updated);
+    },
+    onError
+  });
+};
