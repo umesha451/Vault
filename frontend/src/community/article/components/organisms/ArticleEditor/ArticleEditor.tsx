@@ -15,6 +15,8 @@ import { useGetArticle } from "~community/article/api/ArticleApi";
 import useArticleAutosave from "~community/article/hooks/useArticleAutosave";
 import { Article } from "~community/article/types/ArticleTypes";
 import useTranslator from "~community/common/hooks/useTranslator";
+import ReadabilityHighlights from "~community/readability/extensions/ReadabilityHighlights";
+import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 interface Props {
   articleId: number;
@@ -31,12 +33,20 @@ const ArticleEditorBody: FC<EditorBodyProps> = ({ article }) => {
   const [title, setTitle] = useState(article.title);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const { scheduleSave } = useArticleAutosave(article.id);
+  const setReadabilityReport = useWorkspaceStore(
+    (state) => state.setReadabilityReport
+  );
   const isNewArticle = article.title.length === 0 && !article.contentJson;
 
   const editor = useEditor({
     extensions: [
       StarterKit,
-      Placeholder.configure({ placeholder: translateText(["bodyPlaceholder"]) })
+      Placeholder.configure({
+        placeholder: translateText(["bodyPlaceholder"])
+      }),
+      ReadabilityHighlights.configure({
+        onReport: (report) => setReadabilityReport(article.id, report)
+      })
     ],
     content: article.contentJson,
     immediatelyRender: false,

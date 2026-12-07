@@ -1,0 +1,37 @@
+{
+  "panel": {
+    "grade": "Grade {{grade}}",
+    "statusGrade": "Grade {{grade}}",
+    "tabLabel": "G{{grade}}",
+    "tabAriaLabel": "Readability, grade {{grade}}",
+    "verdictGreat": "Great — clear and easy to read.",
+    "verdictGood": "Good — aim for 9 or lower.",
+    "verdictFair": "Fairly hard — aim for 9 or lower.",
+    "verdictHard": "Hard — shorten your sentences.",
+    "noArticle": "Open an article to see its readability report.",
+    "noText": "Start writing to see the readability report.",
+    "statsLabel": "Statistics",
+    "words": "words",
+    "sentences": "sentences",
+    "paragraphs": "paragraphs",
+    "readingTime": "reading time",
+    "minutes": "{{count}} min",
+    "issuesHeading": "Issues",
+    "countOfSentences": "{{count}} of {{total}}"
+  },
+  "issues": {
+    "VERY_HARD": "Very hard to read",
+    "HARD": "Hard to read",
+    "SIMPLER_WORD": "Simpler word",
+    "ADVERB": "Adverbs and weakeners",
+    "PASSIVE": "Passive voice"
+  },
+  "fixes": {
+    "veryHard": "“{{opening}}…” runs to {{count}} words. Split it in two.",
+    "hard": "Shorten “{{opening}}…”.",
+    "simplerWord": "“{{word}}” → “{{replacement}}”",
+    "weakener": "“{{word}}” adds nothing. Cut it.",
+    "adverb": "“{{word}}” — try a stronger verb instead.",
+    "passive": "“{{phrase}}” — say who does it."
+  }
+}

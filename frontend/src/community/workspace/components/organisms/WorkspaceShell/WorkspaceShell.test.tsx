@@ -456,4 +456,58 @@ describe("WorkspaceShell", () => {
     expect(screen.queryByText("Delete “Essays”?")).not.toBeInTheDocument();
     expect(fakeDb.projects).toHaveLength(1);
   });
+
+  it("shows the readability report, grade and highlights for the open article", async () => {
+    const user = userEvent.setup();
+    const project = seedProject("Essays", ["Slow web"]);
+    fakeDb.articles[0].contentJson = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "A slower web would utilize fewer scripts. It is really a question of respect."
+            }
+          ]
+        }
+      ]
+    };
+    useWorkspaceStore.getState().openTab({
+      kind: "ARTICLE" as never,
+      id: fakeDb.articles[0].id,
+      projectId: project.id
+    });
+    renderShell();
+
+    const readabilityTab = await screen.findByRole("tab", {
+      name: /^Readability, grade \d+$/
+    });
+    expect(readabilityTab).toHaveAttribute("aria-selected", "true");
+    expect(
+      screen.getByText(/^Grade \d+$/, { selector: "span.text-title" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("“utilize” → “use”")).toBeInTheDocument();
+    expect(
+      screen.getByText("“really” adds nothing. Cut it.")
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("0 of 2")).toHaveLength(2);
+    expect(
+      screen.getByText("really", { selector: ".hl-blue" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("utilize", { selector: ".hl-purple" })
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Hide highlight colours" })
+    );
+    expect(
+      screen.getByRole("button", { name: "Show highlight colours" })
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.getByText("really", { selector: ".highlights-off .hl-blue" })
+    ).toBeInTheDocument();
+  });
 });
