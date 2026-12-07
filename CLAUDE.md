@@ -21,6 +21,9 @@ Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. 
 Hard rules (summary): one endpoint = one service = one response DTO; one repository method per operation; no
 try/catch; no new util classes; frontend never writes `undefined`, no `??`/`||` fallbacks, no DOM query selectors.
 
+## Git
+- Never add a `Co-Authored-By` line to commit messages.
+
 ## Commands
 ```bash
 docker compose up -d                       # postgres :5432, minio :9000/:9001
