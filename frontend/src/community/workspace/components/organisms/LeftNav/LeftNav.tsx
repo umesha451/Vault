@@ -3,9 +3,13 @@ import { FC } from "react";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import { IconName } from "~community/common/enums/IconName";
+import useApiErrorToast from "~community/common/hooks/useApiErrorToast";
 import useTranslator from "~community/common/hooks/useTranslator";
-import { useGetProjectTree } from "~community/project/api/ProjectApi";
-import NewProjectForm from "~community/project/components/molecules/NewProjectForm/NewProjectForm";
+import {
+  useCreateProject,
+  useGetProjectTree
+} from "~community/project/api/ProjectApi";
+import ProjectNameForm from "~community/project/components/molecules/ProjectNameForm/ProjectNameForm";
 import ProjectTree from "~community/project/components/organisms/ProjectTree/ProjectTree";
 import { useGetCurrentUser } from "~community/user/api/UserApi";
 import useNewArticle from "~community/workspace/hooks/useNewArticle";
@@ -21,6 +25,8 @@ const getInitials = (name: string): string =>
 
 const LeftNav: FC = () => {
   const translateText = useTranslator("workspaceModule", "nav");
+  const formText = useTranslator("projectModule", "projectNameForm");
+  const showErrorToast = useApiErrorToast();
   const isNavCollapsed = useWorkspaceStore((state) => state.isNavCollapsed);
   const isCreatingProject = useWorkspaceStore(
     (state) => state.isCreatingProject
@@ -37,6 +43,11 @@ const LeftNav: FC = () => {
   const { data: user } = useGetCurrentUser();
   const { data: tree } = useGetProjectTree();
   const { createNewArticle, isPending } = useNewArticle();
+  const createProject = useCreateProject((project) => {
+    selectProject(project.id);
+    expandProject(project.id);
+    setCreatingProject(false);
+  }, showErrorToast);
 
   const handleRailProject = (projectId: number): void => {
     selectProject(projectId);
@@ -104,7 +115,14 @@ const LeftNav: FC = () => {
           {translateText(["newArticle"])}
         </button>
         {isCreatingProject ? (
-          <NewProjectForm />
+          <ProjectNameForm
+            idPrefix="new-project"
+            initialName=""
+            submitLabel={formText(["create"])}
+            isPending={createProject.isPending}
+            onSubmit={(name) => createProject.mutate({ name })}
+            onCancel={() => setCreatingProject(false)}
+          />
         ) : (
           <button
             type="button"

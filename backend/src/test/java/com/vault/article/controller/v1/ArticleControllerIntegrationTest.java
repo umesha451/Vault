@@ -12,6 +12,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -106,6 +108,25 @@ class ArticleControllerIntegrationTest {
 		mockMvc.perform(get("/v1/articles/999999"))
 			.andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.results[0].messageKey").value("ARTICLE_ERROR_ARTICLE_NOT_FOUND"));
+	}
+
+	@Test
+	@DisplayName("DELETE /v1/articles/{id} hides the article from GET and the project tree")
+	void deleteArticle() throws Exception {
+		String created = mockMvc
+			.perform(post("/v1/articles").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"projectId\":" + projectId + "}"))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		Integer articleId = JsonPath.read(created, "$.results[0].id");
+
+		mockMvc.perform(delete("/v1/articles/" + articleId))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.results[0].message").value("Article deleted."));
+
+		mockMvc.perform(get("/v1/articles/" + articleId)).andExpect(status().isNotFound());
+		mockMvc.perform(get("/v1/projects")).andExpect(jsonPath("$.results[0].projects[0].articles", hasSize(0)));
 	}
 
 }

@@ -33,7 +33,8 @@ public class UpdateArticleServiceImpl implements UpdateArticleService {
 		log.info("updateArticle: execution started");
 
 		User currentUser = currentUserService.getCurrentUser();
-		Article article = articleDao.findByIdAndProject_OwnerIdAndIsActiveTrue(id, currentUser.getId())
+		Article article = articleDao
+			.findByIdAndIsActiveTrueAndProject_OwnerIdAndProject_IsActiveTrue(id, currentUser.getId())
 			.orElseThrow(() -> new EntityNotFoundException(ArticleMessageConstant.ARTICLE_ERROR_ARTICLE_NOT_FOUND));
 
 		if (requestDto.getTitle() != null) {

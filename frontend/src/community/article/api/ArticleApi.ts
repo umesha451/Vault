@@ -19,6 +19,7 @@ import {
   UpdateArticleVariables,
   UpdatedArticle
 } from "~community/article/types/ArticleTypes";
+import { AcknowledgementResponse } from "~community/common/types/CommonTypes";
 import authFetch from "~community/common/utils/axiosInterceptor";
 import { projectQueryKeys } from "~community/project/api/utils/QueryKeys";
 
@@ -101,6 +102,30 @@ export const useUpdateArticle = (
         await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
       }
       onSuccess(updated);
+    },
+    onError
+  });
+};
+
+const deleteArticle = async (id: number): Promise<AcknowledgementResponse> => {
+  const response = await authFetch.delete<AcknowledgementResponse>(
+    articleEndpoints.DELETE_ARTICLE(id)
+  );
+  return response.data;
+};
+
+export const useDeleteArticle = (
+  onSuccess: () => void,
+  onError: (error: AxiosError) => void
+): UseMutationResult<AcknowledgementResponse, AxiosError, number> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteArticle,
+    onSuccess: async (_, id) => {
+      await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
+      queryClient.removeQueries({ queryKey: articleQueryKeys.DETAIL(id) });
+      onSuccess();
     },
     onError
   });

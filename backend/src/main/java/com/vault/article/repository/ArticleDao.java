@@ -9,7 +9,7 @@ import java.util.Optional;
 @Repository
 public interface ArticleDao extends JpaRepository<Article, Long> {
 
-	/** An active article, only if its project belongs to the owner. */
-	Optional<Article> findByIdAndProject_OwnerIdAndIsActiveTrue(Long id, Long ownerId);
+	/** An active article in an active project that belongs to the owner. */
+	Optional<Article> findByIdAndIsActiveTrueAndProject_OwnerIdAndProject_IsActiveTrue(Long id, Long ownerId);
 
 }

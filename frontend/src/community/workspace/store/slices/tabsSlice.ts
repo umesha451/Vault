@@ -22,6 +22,8 @@ export interface TabsSlice {
   activateTab: (key: string) => void;
   closeTab: (key: string) => void;
   reopenLastClosedTab: () => void;
+  /** Drops matching tabs from the open and closed lists (their item was deleted). */
+  forgetTabs: (shouldForget: (tab: WorkspaceTab) => boolean) => void;
 }
 
 export const getTabKey = (tab: Pick<WorkspaceTab, "kind" | "id">): string =>
@@ -86,5 +88,28 @@ export const createTabsSlice: StateCreator<TabsSlice> = (set) => ({
         ...state.tabs.slice(index)
       ];
       return { tabs, closedTabs, activeTabKey: key };
+    }),
+
+  forgetTabs: (shouldForget) =>
+    set((state) => {
+      const activeIndex = state.tabs.findIndex(
+        (item) => getTabKey(item) === state.activeTabKey
+      );
+      const tabs = state.tabs.filter((item) => !shouldForget(item));
+      const closedTabs = state.closedTabs.filter(
+        (closed) => !shouldForget(closed.tab)
+      );
+      const isActiveKept = tabs.some(
+        (item) => getTabKey(item) === state.activeTabKey
+      );
+      if (isActiveKept) return { tabs, closedTabs };
+
+      const neighbour =
+        tabs[Math.min(Math.max(activeIndex, 0), tabs.length - 1)];
+      return {
+        tabs,
+        closedTabs,
+        activeTabKey: neighbour ? getTabKey(neighbour) : null
+      };
     })
 });

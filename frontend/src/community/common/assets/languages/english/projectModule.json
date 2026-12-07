@@ -1,10 +1,25 @@
 {
-  "newProjectForm": {
+  "projectNameForm": {
     "label": "Project name",
     "placeholder": "Project name",
     "create": "Create",
+    "save": "Save",
     "cancel": "Cancel",
     "nameRequired": "Enter a project name.",
     "nameTooLong": "Use {{max}} characters or fewer."
+  },
+  "tree": {
+    "moreActions": "More actions for {{name}}",
+    "rename": "Rename",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteProjectTitle": "Delete “{{name}}”?",
+    "deleteProjectDescription_one": "Its {{count}} article will be deleted too.",
+    "deleteProjectDescription_other": "Its {{count}} articles will be deleted too.",
+    "deleteEmptyProjectDescription": "The project has no articles.",
+    "deleteArticleTitle": "Delete “{{title}}”?",
+    "deleteArticleDescription": "The article and its text will be deleted.",
+    "projectDeleted": "Project deleted",
+    "articleDeleted": "Article deleted"
   }
 }
