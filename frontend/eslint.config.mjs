@@ -27,6 +27,58 @@ const config = [
       ]
     }
   },
+  // Module layers: workspace (composes the screen) -> feature modules -> common.
+  // A feature never reaches up into workspace; common never depends on a feature.
+  {
+    files: [
+      "src/community/article/**",
+      "src/community/inspo/**",
+      "src/community/comment/**",
+      "src/community/project/**",
+      "src/community/readability/**",
+      "src/community/user/**"
+    ],
+    ignores: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["~community/workspace/*"],
+              message:
+                "Feature modules must not import workspace; pass data in as props."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ["src/community/common/**"],
+    ignores: ["**/*.test.ts", "**/*.test.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "~community/workspace/*",
+                "~community/article/*",
+                "~community/inspo/*",
+                "~community/comment/*",
+                "~community/project/*",
+                "~community/readability/*",
+                "~community/user/*"
+              ],
+              message: "common must not depend on feature modules."
+            }
+          ]
+        }
+      ]
+    }
+  },
   {
     ignores: [".next/**", "node_modules/**", "coverage/**", "next-env.d.ts"]
   }

@@ -2,6 +2,7 @@ package com.vault.project.service.impl;
 
 import com.vault.common.exception.EntityNotFoundException;
 import com.vault.common.payload.response.ResponseEntityDto;
+import com.vault.common.service.MessageResolver;
 import com.vault.project.constant.ProjectMessageConstant;
 import com.vault.project.model.Project;
 import com.vault.project.repository.ProjectDao;
@@ -10,8 +11,6 @@ import com.vault.user.model.User;
 import com.vault.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +27,7 @@ public class DeleteProjectServiceImpl implements DeleteProjectService {
 
 	private final CurrentUserService currentUserService;
 
-	private final MessageSource messageSource;
+	private final MessageResolver messageResolver;
 
 	@Override
 	@Transactional
@@ -38,12 +37,10 @@ public class DeleteProjectServiceImpl implements DeleteProjectService {
 		User currentUser = currentUserService.getCurrentUser();
 		Project project = projectDao.findByIdAndOwnerIdAndIsActiveTrue(id, currentUser.getId())
 			.orElseThrow(() -> new EntityNotFoundException(ProjectMessageConstant.PROJECT_ERROR_PROJECT_NOT_FOUND));
-		project.setIsActive(false);
+		project.deactivate();
 		projectDao.save(project);
 
-		String message = messageSource.getMessage(
-				ProjectMessageConstant.PROJECT_SUCCESS_PROJECT_DELETED.getMessageKey(), null,
-				LocaleContextHolder.getLocale());
+		String message = messageResolver.resolve(ProjectMessageConstant.PROJECT_SUCCESS_PROJECT_DELETED);
 
 		log.info("deleteProject: execution ended");
 		return new ResponseEntityDto(message, false);

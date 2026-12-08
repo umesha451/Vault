@@ -8,11 +8,10 @@ import {
   SAVE_STATUS_REFRESH_MS
 } from "~community/article/constants/articleConstants";
 import { SaveStatus as SaveStatusEnum } from "~community/article/enums/SaveStatus";
+import { useArticleStore } from "~community/article/store/articleStore";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
-import useActiveReadabilityReport from "~community/readability/hooks/useActiveReadabilityReport";
-import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 interface Props {
   articleId: number;
@@ -21,10 +20,8 @@ interface Props {
 /** "✓ Saved · 2 min ago", "Saving…" or "Not saved" for the active article. */
 const SaveStatus: FC<Props> = ({ articleId }) => {
   const translateText = useTranslator("articleModule", "saveStatus");
-  const readabilityText = useTranslator("readabilityModule", "panel");
-  const report = useActiveReadabilityReport();
   const { data: article } = useGetArticle(articleId);
-  const status = useWorkspaceStore(
+  const status = useArticleStore(
     (state) => state.saveStatusByArticleId[articleId]
   );
   const [now, setNow] = useState(() => DateTime.now());
@@ -60,14 +57,6 @@ const SaveStatus: FC<Props> = ({ articleId }) => {
         <>
           <Icon name={IconName.CHECK} size={13} strokeWidth={2.2} />
           {translateText(["saved"], { time: relative })}
-        </>
-      )}
-      {report && report.grade !== null && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span className="text-text">
-            {readabilityText(["statusGrade"], { grade: report.grade })}
-          </span>
         </>
       )}
     </span>

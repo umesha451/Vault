@@ -31,9 +31,7 @@ public class CreateProjectServiceImpl implements CreateProjectService {
 		log.info("createProject: execution started");
 
 		User currentUser = currentUserService.getCurrentUser();
-		Project project = new Project();
-		project.setOwnerId(currentUser.getId());
-		project.setName(requestDto.getName().strip());
+		Project project = Project.create(currentUser.getId(), requestDto.getName());
 
 		Project savedProject = projectDao.save(project);
 		CreateProjectResponseDto response = projectMapper.projectToCreateProjectResponseDto(savedProject);

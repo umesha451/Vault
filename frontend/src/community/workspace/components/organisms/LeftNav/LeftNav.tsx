@@ -10,8 +10,8 @@ import {
   useGetProjectTree
 } from "~community/project/api/ProjectApi";
 import ProjectNameForm from "~community/project/components/molecules/ProjectNameForm/ProjectNameForm";
-import ProjectTree from "~community/project/components/organisms/ProjectTree/ProjectTree";
 import { useGetCurrentUser } from "~community/user/api/UserApi";
+import ProjectTree from "~community/workspace/components/organisms/ProjectTree/ProjectTree";
 import useNewArticle from "~community/workspace/hooks/useNewArticle";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 

@@ -1,6 +1,7 @@
 import { FC } from "react";
 
 import { useGetArticle } from "~community/article/api/ArticleApi";
+import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
@@ -22,10 +23,12 @@ const ArticleTab: FC<Props> = ({
   const articleText = useTranslator("articleModule");
   const { data: article } = useGetArticle(articleId);
 
+  // Empty while the article loads; never a made-up title.
   const title =
-    article && article.title.length > 0
-      ? article.title
-      : articleText(["untitled"]);
+    article && getArticleDisplayTitle(article.title, articleText(["untitled"]));
+  const closeLabel = title
+    ? `${translateText(["closeTabLabel"])}: ${title}`
+    : translateText(["closeTabLabel"]);
 
   return (
     <div
@@ -46,7 +49,7 @@ const ArticleTab: FC<Props> = ({
       <button
         type="button"
         onClick={onClose}
-        aria-label={`${translateText(["closeTabLabel"])}: ${title}`}
+        aria-label={closeLabel}
         title={translateText(["closeTab"])}
         className="flex h-9 w-7 items-center justify-center border-none bg-transparent text-inherit"
       >

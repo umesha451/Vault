@@ -40,11 +40,7 @@ public class CreateArticleServiceImpl implements CreateArticleService {
 		Project project = projectDao.findByIdAndOwnerIdAndIsActiveTrue(requestDto.getProjectId(), currentUser.getId())
 			.orElseThrow(() -> new EntityNotFoundException(ProjectMessageConstant.PROJECT_ERROR_PROJECT_NOT_FOUND));
 
-		Article article = new Article();
-		article.setProject(project);
-		if (requestDto.getTitle() != null) {
-			article.setTitle(requestDto.getTitle().strip());
-		}
+		Article article = Article.createIn(project, requestDto.getTitle());
 
 		Article savedArticle = articleDao.saveAndFlush(article);
 		CreateArticleResponseDto response = articleMapper.articleToCreateArticleResponseDto(savedArticle);

@@ -4,10 +4,9 @@ import com.vault.common.constant.CommonMessageConstant;
 import com.vault.common.constant.MessageConstant;
 import com.vault.common.payload.response.ErrorResponseDto;
 import com.vault.common.payload.response.ResponseEntityDto;
+import com.vault.common.service.MessageResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -28,7 +27,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
 
-	private final MessageSource messageSource;
+	private final MessageResolver messageResolver;
 
 	@ExceptionHandler(EntityNotFoundException.class)
 	public ResponseEntity<ResponseEntityDto> handleEntityNotFound(EntityNotFoundException exception) {
@@ -68,8 +67,7 @@ public class GlobalExceptionHandler {
 
 	private ResponseEntity<ResponseEntityDto> buildResponse(HttpStatus status, MessageConstant messageConstant,
 			Object... args) {
-		String message = messageSource.getMessage(messageConstant.getMessageKey(), args,
-				LocaleContextHolder.getLocale());
+		String message = messageResolver.resolve(messageConstant, args);
 		ErrorResponseDto error = new ErrorResponseDto(messageConstant.name(), message);
 		return new ResponseEntity<>(new ResponseEntityDto(true, error), status);
 	}

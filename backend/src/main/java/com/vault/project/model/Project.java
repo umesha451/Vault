@@ -8,19 +8,22 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * A user's project. State changes go through its methods (create, rename, deactivate) so
+ * the rules for names and soft delete live in one place.
+ */
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "project")
 public class Project {
 
@@ -44,5 +47,24 @@ public class Project {
 
 	@OneToMany(mappedBy = "project")
 	private List<Article> articles = new ArrayList<>();
+
+	public static Project create(Long ownerId, String name) {
+		Project project = new Project();
+		project.ownerId = ownerId;
+		project.rename(name);
+		return project;
+	}
+
+	public void rename(String name) {
+		this.name = name.strip();
+	}
+
+	/**
+	 * Soft delete. Its articles become unreachable, since lookups require an active
+	 * project.
+	 */
+	public void deactivate() {
+		this.isActive = false;
+	}
 
 }

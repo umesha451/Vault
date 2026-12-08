@@ -1,6 +1,7 @@
 import { FC, useState } from "react";
 
 import { useDeleteArticle } from "~community/article/api/ArticleApi";
+import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import ConfirmDialog, {
   ConfirmDialogContent
 } from "~community/common/components/organisms/ConfirmDialog/ConfirmDialog";
@@ -13,11 +14,11 @@ import {
   useGetProjectTree,
   useUpdateProject
 } from "~community/project/api/ProjectApi";
-import ProjectTreeItem from "~community/project/components/molecules/ProjectTreeItem/ProjectTreeItem";
 import {
   ProjectTreeArticle,
   ProjectTreeProject
 } from "~community/project/types/ProjectTypes";
+import ProjectTreeItem from "~community/workspace/components/molecules/ProjectTreeItem/ProjectTreeItem";
 import { TabKind } from "~community/workspace/enums/TabKind";
 import useActiveTab from "~community/workspace/hooks/useActiveTab";
 import useOpenArticle from "~community/workspace/hooks/useOpenArticle";
@@ -122,7 +123,7 @@ const ProjectTree: FC = () => {
     const title = pendingDelete.article.title;
     return {
       title: treeText(["deleteArticleTitle"], {
-        title: title.length > 0 ? title : articleText(["untitled"])
+        title: getArticleDisplayTitle(title, articleText(["untitled"]))
       }),
       description: treeText(["deleteArticleDescription"])
     };

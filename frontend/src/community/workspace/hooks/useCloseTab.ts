@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { articleQueryKeys } from "~community/article/api/utils/QueryKeys";
 import { Article } from "~community/article/types/ArticleTypes";
+import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import { ToastType } from "~community/common/enums/ToastType";
 import useToast from "~community/common/hooks/useToast";
 import useTranslator from "~community/common/hooks/useTranslator";
@@ -31,15 +32,18 @@ const useCloseTab = (): ((key: string) => void) => {
       const article = queryClient.getQueryData<Article>(
         articleQueryKeys.DETAIL(tab.id)
       );
-      const title =
-        article && article.title.length > 0
-          ? article.title
-          : articleText(["untitled"]);
 
       closeTab(key);
       setToastMessage({
         toastType: ToastType.INFO,
-        title: translateText(["closedToast"], { title }),
+        title: article
+          ? translateText(["closedToast"], {
+              title: getArticleDisplayTitle(
+                article.title,
+                articleText(["untitled"])
+              )
+            })
+          : translateText(["closedToastNoTitle"]),
         actionLabel: commonText(["undo"]),
         onAction: reopenLastClosedTab
       });

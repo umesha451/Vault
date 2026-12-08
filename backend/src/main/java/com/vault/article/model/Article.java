@@ -10,9 +10,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -20,10 +20,10 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.OffsetDateTime;
 
+/** An article in a project. Changed only through its methods. */
 @Entity
 @Getter
-@Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "article")
 public class Article {
 
@@ -54,5 +54,27 @@ public class Article {
 	@UpdateTimestamp
 	@Column(name = "updated_at", nullable = false)
 	private OffsetDateTime updatedAt;
+
+	/** A new article in the project, untitled unless a title is given. */
+	public static Article createIn(Project project, String title) {
+		Article article = new Article();
+		article.project = project;
+		article.update(title, null);
+		return article;
+	}
+
+	/** Partial update used by autosave: a null argument leaves that field unchanged. */
+	public void update(String title, String contentJson) {
+		if (title != null) {
+			this.title = title.strip();
+		}
+		if (contentJson != null) {
+			this.contentJson = contentJson;
+		}
+	}
+
+	public void deactivate() {
+		this.isActive = false;
+	}
 
 }

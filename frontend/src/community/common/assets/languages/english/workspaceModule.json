@@ -31,7 +31,8 @@
     "enterFocusMode": "Focus mode",
     "exitFocusMode": "Exit focus mode",
     "hideSidePanel": "Hide side panel (Ctrl+Alt+B)",
-    "showSidePanel": "Show side panel (Ctrl+Alt+B)"
+    "showSidePanel": "Show side panel (Ctrl+Alt+B)",
+    "closedToastNoTitle": "Tab closed"
   },
   "sidePanel": {
     "label": "Inspo, comments and readability",

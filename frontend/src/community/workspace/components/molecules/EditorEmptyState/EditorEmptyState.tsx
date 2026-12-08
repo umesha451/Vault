@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { articleQueryKeys } from "~community/article/api/utils/QueryKeys";
 import { Article } from "~community/article/types/ArticleTypes";
+import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import useTranslator from "~community/common/hooks/useTranslator";
 import { useGetProjectTree } from "~community/project/api/ProjectApi";
 import useNewArticle from "~community/workspace/hooks/useNewArticle";
@@ -29,10 +30,6 @@ const EditorEmptyState: FC = () => {
     queryClient.getQueryData<Article>(
       articleQueryKeys.DETAIL(lastClosed.tab.id)
     );
-  const lastClosedTitle =
-    lastClosedArticle && lastClosedArticle.title.length > 0
-      ? lastClosedArticle.title
-      : articleText(["untitled"]);
 
   return (
     <div className="flex h-full min-h-80 flex-col items-center justify-center gap-3.5 p-6 text-center text-text-muted">
@@ -56,13 +53,18 @@ const EditorEmptyState: FC = () => {
           ])}
         </button>
       )}
-      {lastClosed && (
+      {lastClosedArticle && (
         <button
           type="button"
           onClick={reopenLastClosedTab}
           className="min-h-[38px] rounded-[10px] border border-divider bg-transparent px-3.5 text-label text-text-soft"
         >
-          {translateText(["reopenButton"], { title: lastClosedTitle })}
+          {translateText(["reopenButton"], {
+            title: getArticleDisplayTitle(
+              lastClosedArticle.title,
+              articleText(["untitled"])
+            )
+          })}
         </button>
       )}
     </div>

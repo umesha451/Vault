@@ -3,9 +3,9 @@ import { useCallback, useEffect, useRef } from "react";
 import { useUpdateArticle } from "~community/article/api/ArticleApi";
 import { AUTOSAVE_DELAY_MS } from "~community/article/constants/articleConstants";
 import { SaveStatus } from "~community/article/enums/SaveStatus";
+import { useArticleStore } from "~community/article/store/articleStore";
 import { UpdateArticlePayload } from "~community/article/types/ArticleTypes";
 import useApiErrorToast from "~community/common/hooks/useApiErrorToast";
-import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 interface UseArticleAutosave {
   /** Queue changed fields; they are sent together after a pause in typing. */
@@ -19,7 +19,7 @@ interface UseArticleAutosave {
  * something is unsaved.
  */
 const useArticleAutosave = (articleId: number): UseArticleAutosave => {
-  const setSaveStatus = useWorkspaceStore((state) => state.setSaveStatus);
+  const setSaveStatus = useArticleStore((state) => state.setSaveStatus);
   const showErrorToast = useApiErrorToast();
   const pendingRef = useRef<UpdateArticlePayload | null>(null);
   const inFlightRef = useRef<UpdateArticlePayload | null>(null);
