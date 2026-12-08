@@ -10,3 +10,5 @@ databaseChangeLog:
       file: db/changelog/ddl-script/vault-ddl-script-v1-article.sql
   - include:
       file: db/changelog/ddl-script/vault-ddl-script-v1-inspo.sql
+  - include:
+      file: db/changelog/ddl-script/vault-ddl-script-v1-comment.sql

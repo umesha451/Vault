@@ -19,3 +19,6 @@ Range.prototype.getClientRects = function getClientRects() {
 Range.prototype.getBoundingClientRect = function getBoundingClientRect() {
   return new DOMRect();
 };
+
+// jsdom has no layout, so no scrolling.
+Element.prototype.scrollIntoView = function scrollIntoView() {};

@@ -96,7 +96,7 @@ const ReadabilityPanel: FC<Props> = ({ articleId, isHighlightOn }) => {
   return (
     <div className="flex min-h-0 flex-[1_1_0] flex-col gap-4 overflow-y-auto p-4">
       <div className="flex items-baseline gap-2.5">
-        <span className="text-title font-semibold text-text-strong">
+        <span className="text-title font-semibold whitespace-nowrap text-text-strong">
           {translateText(["grade"], { grade: report.grade })}
         </span>
         <span className="text-text-soft">

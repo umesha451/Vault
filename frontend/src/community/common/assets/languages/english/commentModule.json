@@ -1,0 +1,38 @@
+{
+  "bubble": {
+    "label_one": "Open comment, {{count}} message",
+    "label_other": "Open comment, {{count}} messages"
+  },
+  "composer": {
+    "label": "Comment",
+    "placeholder": "Add a comment…",
+    "submit": "Comment",
+    "cancel": "Cancel",
+    "addComment": "Comment"
+  },
+  "thread": {
+    "label": "Comment thread",
+    "you": "You",
+    "reply": "Reply",
+    "replyPlaceholder": "Reply…",
+    "resolve": "Resolve",
+    "close": "Close",
+    "resolved": "Comment resolved",
+    "loadFailed": "This comment could not be loaded."
+  },
+  "panel": {
+    "empty": "No open comments.",
+    "hint": "Add a comment by selecting text in the article, or with “Comment” on an Inspo piece.",
+    "showInArticle": "Show in article →",
+    "openPiece": "Open piece →",
+    "onArticle": "On article",
+    "onPiece": "On Inspo piece",
+    "tabLabel_one": "Comments, {{count}} open",
+    "tabLabel_other": "Comments, {{count}} open"
+  },
+  "piece": {
+    "toggle": "Comment · {{count}}",
+    "sectionLabel": "Comments on this piece",
+    "addComment": "+ Add a comment"
+  }
+}

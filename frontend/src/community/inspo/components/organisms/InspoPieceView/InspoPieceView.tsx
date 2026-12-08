@@ -1,4 +1,4 @@
-import { FC, useState } from "react";
+import { FC, ReactNode, useState } from "react";
 
 import RowMenu from "~community/common/components/molecules/RowMenu/RowMenu";
 import ConfirmDialog from "~community/common/components/organisms/ConfirmDialog/ConfirmDialog";
@@ -25,6 +25,8 @@ interface Props {
   /** Called before the delete request, so the tab can close first. */
   onDelete: () => void;
   onCloseTab: () => void;
+  /** Rendered under the actions: the piece's comments (from the comment module). */
+  commentSection: ReactNode;
 }
 
 const SECONDARY_ACTION_CLASS =
@@ -36,7 +38,8 @@ const InspoPieceView: FC<Props> = ({
   canInsert,
   onInsert,
   onDelete,
-  onCloseTab
+  onCloseTab,
+  commentSection
 }) => {
   const translateText = useTranslator("inspoModule", "piece");
   const typeText = useTranslator("inspoModule", "types");
@@ -159,6 +162,8 @@ const InspoPieceView: FC<Props> = ({
           </a>
         )}
       </div>
+
+      {commentSection}
 
       <ConfirmDialog
         content={

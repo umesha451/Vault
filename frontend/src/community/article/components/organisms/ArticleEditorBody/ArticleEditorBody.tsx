@@ -15,16 +15,20 @@ import StarterKit from "@tiptap/starter-kit";
 import useArticleAutosave from "~community/article/hooks/useArticleAutosave";
 import { useArticleStore } from "~community/article/store/articleStore";
 import { Article } from "~community/article/types/ArticleTypes";
+import ArticleComments from "~community/comment/components/organisms/ArticleComments/ArticleComments";
+import useCommentEditorSupport from "~community/comment/hooks/useCommentEditorSupport";
 import useTranslator from "~community/common/hooks/useTranslator";
 import ReadabilityHighlights from "~community/readability/extensions/ReadabilityHighlights";
 import { useReadabilityStore } from "~community/readability/store/readabilityStore";
 
 interface Props {
   article: Article;
+  /** Mirrors the toolbar's comments toggle. */
+  showComments: boolean;
 }
 
 /** Title + TipTap body. Created once per article, so autosave never resets it. */
-const ArticleEditorBody: FC<Props> = ({ article }) => {
+const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
   const translateText = useTranslator("articleModule", "editor");
   const [title, setTitle] = useState(article.title);
   const titleRef = useRef<HTMLTextAreaElement>(null);
@@ -36,6 +40,7 @@ const ArticleEditorBody: FC<Props> = ({ article }) => {
     (state) => state.pendingInsertByArticleId[article.id]
   );
   const clearInsert = useArticleStore((state) => state.clearInsert);
+  const commentSupport = useCommentEditorSupport();
   const isNewArticle = article.title.length === 0 && !article.contentJson;
 
   const editor = useEditor({
@@ -44,6 +49,7 @@ const ArticleEditorBody: FC<Props> = ({ article }) => {
       Placeholder.configure({
         placeholder: translateText(["bodyPlaceholder"])
       }),
+      ...commentSupport.extensions,
       ReadabilityHighlights.configure({
         onReport: (report) => setReadabilityReport(article.id, report)
       })
@@ -97,7 +103,7 @@ const ArticleEditorBody: FC<Props> = ({ article }) => {
   };
 
   return (
-    <article className="mx-auto flex max-w-[680px] flex-col gap-3.5 px-8 pt-11 pb-20">
+    <article className="mx-auto flex max-w-[680px] flex-col gap-3.5 pt-11 pr-[72px] pb-20 pl-8">
       <label htmlFor={`article-title-${article.id}`} className="sr-only">
         {translateText(["titleLabel"])}
       </label>
@@ -113,6 +119,13 @@ const ArticleEditorBody: FC<Props> = ({ article }) => {
         className="resize-none overflow-hidden border-none bg-transparent p-0 font-serif text-display leading-[1.2] font-semibold text-text-strong outline-none placeholder:text-text-faint focus-visible:outline-none"
       />
       <EditorContent editor={editor} />
+      <ArticleComments
+        editor={editor}
+        articleId={article.id}
+        projectId={article.projectId}
+        isVisible={showComments}
+        elements={commentSupport.elements}
+      />
     </article>
   );
 };
