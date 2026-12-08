@@ -1,0 +1,59 @@
+{
+  "types": {
+    "ARTICLE": "Article",
+    "IMAGE": "Image",
+    "VIDEO": "YouTube",
+    "LINK": "Link"
+  },
+  "panel": {
+    "add": "Add to Inspo",
+    "graphLabel": "Inspiration graph for {{title}}",
+    "hint": "Click a dot to open it as a tab",
+    "noArticle": "Open an article to see its inspiration graph.",
+    "empty": "Nothing here yet. Add an excerpt, image, video or link.",
+    "tabLabel_one": "Inspo, {{count}} piece",
+    "tabLabel_other": "Inspo, {{count}} pieces",
+    "nodeLabel": "{{type}}: {{title}}",
+    "nodeLabelLinked": "{{type}}: {{title}}, used in this article"
+  },
+  "addDialog": {
+    "title": "Add to Inspo",
+    "typeLabel": "Kind of piece",
+    "titleLabel": "Title",
+    "sourceUrlLabel": "Source link",
+    "sourceUrlOptional": "Source link (optional)",
+    "videoUrlLabel": "YouTube link",
+    "excerptLabel": "Excerpt",
+    "imageLabel": "Image file",
+    "imageHint": "PNG, JPEG, GIF or WebP, up to 10 MB.",
+    "add": "Add",
+    "cancel": "Cancel",
+    "added": "Added to Inspo",
+    "titleRequired": "Give the piece a title.",
+    "titleTooLong": "Use {{max}} characters or fewer.",
+    "urlInvalid": "Enter a link that starts with http:// or https://.",
+    "urlRequired": "Add a link to the source.",
+    "videoUrlInvalid": "Enter a YouTube video link.",
+    "excerptRequired": "Paste the excerpt you want to keep.",
+    "imageRequired": "Choose an image.",
+    "imageType": "Use a PNG, JPEG, GIF or WebP image.",
+    "imageSize": "The image must be 10 MB or smaller."
+  },
+  "piece": {
+    "fromInspo": "From Inspo",
+    "insert": "Insert into article",
+    "inserted": "Inserted into the article",
+    "comment": "Comment",
+    "openOriginal": "Open original",
+    "opensInNewTab": "(opens in a new tab)",
+    "videoTitle": "YouTube video: {{title}}",
+    "moreActions": "More actions for {{title}}",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete “{{title}}”?",
+    "deleteDescription": "It will be removed from every article's graph.",
+    "deleted": "Piece deleted",
+    "loadFailed": "This piece could not be opened.",
+    "closeTab": "Close tab"
+  }
+}

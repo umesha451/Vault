@@ -11,6 +11,10 @@ spring:
       ddl-auto: validate
   liquibase:
     change-log: classpath:db/changelog/db.changelog.yml
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
   messages:
     basename: messages/vault-messages
     use-code-as-default-message: false
@@ -21,5 +25,6 @@ springdoc:
 
 vault:
   single-user-email: ${VAULT_SINGLE_USER_EMAIL:me@vault.local}
+  storage-local-dir: ${VAULT_STORAGE_DIR:./data/uploads}
   cors-allowed-origins:
     - ${VAULT_FRONTEND_ORIGIN:http://localhost:3000}

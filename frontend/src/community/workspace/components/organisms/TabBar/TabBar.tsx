@@ -5,6 +5,8 @@ import IconButton from "~community/common/components/atoms/IconButton/IconButton
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
 import ArticleTab from "~community/workspace/components/molecules/ArticleTab/ArticleTab";
+import PieceTab from "~community/workspace/components/molecules/PieceTab/PieceTab";
+import { TabKind } from "~community/workspace/enums/TabKind";
 import useCloseTab from "~community/workspace/hooks/useCloseTab";
 import useNewArticle from "~community/workspace/hooks/useNewArticle";
 import { getTabKey } from "~community/workspace/store/slices/tabsSlice";
@@ -28,17 +30,18 @@ const TabBar: FC = () => {
       >
         {tabs.map((tab) => {
           const key = getTabKey(tab);
-          return (
-            <ArticleTab
-              key={key}
-              articleId={tab.id}
-              isActive={key === activeTabKey}
-              onActivate={() => {
-                activateTab(key);
-                selectProject(tab.projectId);
-              }}
-              onClose={() => closeTab(key)}
-            />
+          const tabProps = {
+            isActive: key === activeTabKey,
+            onActivate: () => {
+              activateTab(key);
+              selectProject(tab.projectId);
+            },
+            onClose: () => closeTab(key)
+          };
+          return tab.kind === TabKind.PIECE ? (
+            <PieceTab key={key} pieceId={tab.id} {...tabProps} />
+          ) : (
+            <ArticleTab key={key} articleId={tab.id} {...tabProps} />
           );
         })}
       </div>

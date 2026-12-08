@@ -3,11 +3,16 @@ import { FC, KeyboardEvent, useRef } from "react";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
+import { useGetInspoGraph } from "~community/inspo/api/InspoApi";
 import ReadabilityPanel from "~community/readability/components/organisms/ReadabilityPanel/ReadabilityPanel";
 import useReadabilityReport from "~community/readability/hooks/useReadabilityReport";
+import SidePanelInspoView from "~community/workspace/components/molecules/SidePanelInspoView/SidePanelInspoView";
 import { SidePanelView } from "~community/workspace/enums/SidePanelView";
 import { TabKind } from "~community/workspace/enums/TabKind";
 import useActiveTab from "~community/workspace/hooks/useActiveTab";
+import useInspoContext, {
+  InspoContext
+} from "~community/workspace/hooks/useInspoContext";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 interface ViewConfig {
@@ -38,6 +43,12 @@ const VIEWS: ViewConfig[] = [
   }
 ];
 
+/** Number of pieces in the graph the Inspo view shows, or null without one. */
+const useInspoPieceCount = (context: InspoContext | null): number | null => {
+  const { data: graph } = useGetInspoGraph(context);
+  return context && graph ? graph.nodes.length : null;
+};
+
 const SidePanel: FC = () => {
   const translateText = useTranslator("workspaceModule", "sidePanel");
   const sidePanelView = useWorkspaceStore((state) => state.sidePanelView);
@@ -50,12 +61,49 @@ const SidePanel: FC = () => {
     activeTab && activeTab.kind === TabKind.ARTICLE ? activeTab.id : null;
   const report = useReadabilityReport(activeArticleId);
   const grade = report && report.grade !== null ? report.grade : null;
+  const inspoText = useTranslator("inspoModule", "panel");
+  const inspoContext = useInspoContext();
+  const pieceCount = useInspoPieceCount(inspoContext);
 
-  // The Readability tab shows the grade ("G8") once an article has text.
-  const getTabLabel = (item: ViewConfig): string =>
-    item.view === SidePanelView.READABILITY && grade !== null
-      ? readabilityText(["tabAriaLabel"], { grade })
-      : translateText([item.labelKey]);
+  // The Readability tab shows the grade ("G8"), the Inspo tab the number of pieces.
+  const getTabLabel = (item: ViewConfig): string => {
+    if (item.view === SidePanelView.READABILITY && grade !== null) {
+      return readabilityText(["tabAriaLabel"], { grade });
+    }
+    if (item.view === SidePanelView.INSPO && pieceCount !== null) {
+      return inspoText(["tabLabel"], { count: pieceCount });
+    }
+    return translateText([item.labelKey]);
+  };
+
+  const getTabBadge = (item: ViewConfig): string | null => {
+    if (item.view === SidePanelView.READABILITY && grade !== null) {
+      return readabilityText(["tabLabel"], { grade });
+    }
+    if (item.view === SidePanelView.INSPO && pieceCount !== null) {
+      return String(pieceCount);
+    }
+    return null;
+  };
+
+  const renderView = () => {
+    if (activeConfig.view === SidePanelView.READABILITY) {
+      return (
+        <ReadabilityPanel
+          articleId={activeArticleId}
+          isHighlightOn={isHighlightOn}
+        />
+      );
+    }
+    if (activeConfig.view === SidePanelView.INSPO && inspoContext) {
+      return <SidePanelInspoView context={inspoContext} />;
+    }
+    return (
+      <p className="m-0 flex flex-1 items-center justify-center p-6 text-center text-label text-text-faint">
+        {translateText([activeConfig.emptyKey])}
+      </p>
+    );
+  };
 
   const activeIndex = VIEWS.findIndex((item) => item.view === sidePanelView);
   const activeConfig = VIEWS[activeIndex];
@@ -109,10 +157,8 @@ const SidePanel: FC = () => {
                 ].join(" ")}
               >
                 <Icon name={item.icon} size={18} />
-                {item.view === SidePanelView.READABILITY && grade !== null && (
-                  <span aria-hidden="true">
-                    {readabilityText(["tabLabel"], { grade })}
-                  </span>
+                {getTabBadge(item) && (
+                  <span aria-hidden="true">{getTabBadge(item)}</span>
                 )}
               </button>
             );
@@ -126,16 +172,7 @@ const SidePanel: FC = () => {
         aria-labelledby={`side-panel-tab-${activeConfig.view}`}
         className="flex min-h-0 flex-[1_1_0] flex-col"
       >
-        {activeConfig.view === SidePanelView.READABILITY ? (
-          <ReadabilityPanel
-            articleId={activeArticleId}
-            isHighlightOn={isHighlightOn}
-          />
-        ) : (
-          <p className="m-0 flex flex-1 items-center justify-center p-6 text-center text-label text-text-faint">
-            {translateText([activeConfig.emptyKey])}
-          </p>
-        )}
+        {renderView()}
       </div>
     </aside>
   );

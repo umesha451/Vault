@@ -2,14 +2,12 @@ import { useCallback } from "react";
 
 import { useQueryClient } from "@tanstack/react-query";
 
-import { articleQueryKeys } from "~community/article/api/utils/QueryKeys";
-import { Article } from "~community/article/types/ArticleTypes";
-import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import { ToastType } from "~community/common/enums/ToastType";
 import useToast from "~community/common/hooks/useToast";
 import useTranslator from "~community/common/hooks/useTranslator";
 import { getTabKey } from "~community/workspace/store/slices/tabsSlice";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
+import { getCachedTabTitle } from "~community/workspace/utils/tabTitles";
 
 /** Closes a tab and offers Undo, which reopens it in its original position. */
 const useCloseTab = (): ((key: string) => void) => {
@@ -29,20 +27,17 @@ const useCloseTab = (): ((key: string) => void) => {
       const tab = tabs.find((item) => getTabKey(item) === key);
       if (!tab) return;
 
-      const article = queryClient.getQueryData<Article>(
-        articleQueryKeys.DETAIL(tab.id)
+      const title = getCachedTabTitle(
+        queryClient,
+        tab,
+        articleText(["untitled"])
       );
 
       closeTab(key);
       setToastMessage({
         toastType: ToastType.INFO,
-        title: article
-          ? translateText(["closedToast"], {
-              title: getArticleDisplayTitle(
-                article.title,
-                articleText(["untitled"])
-              )
-            })
+        title: title
+          ? translateText(["closedToast"], { title })
           : translateText(["closedToastNoTitle"]),
         actionLabel: commonText(["undo"]),
         onAction: reopenLastClosedTab

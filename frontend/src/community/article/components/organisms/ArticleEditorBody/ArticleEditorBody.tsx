@@ -2,6 +2,7 @@ import {
   ChangeEvent,
   FC,
   KeyboardEvent,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState
@@ -12,6 +13,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
 import useArticleAutosave from "~community/article/hooks/useArticleAutosave";
+import { useArticleStore } from "~community/article/store/articleStore";
 import { Article } from "~community/article/types/ArticleTypes";
 import useTranslator from "~community/common/hooks/useTranslator";
 import ReadabilityHighlights from "~community/readability/extensions/ReadabilityHighlights";
@@ -30,6 +32,10 @@ const ArticleEditorBody: FC<Props> = ({ article }) => {
   const setReadabilityReport = useReadabilityStore(
     (state) => state.setReadabilityReport
   );
+  const pendingInsert = useArticleStore(
+    (state) => state.pendingInsertByArticleId[article.id]
+  );
+  const clearInsert = useArticleStore((state) => state.clearInsert);
   const isNewArticle = article.title.length === 0 && !article.contentJson;
 
   const editor = useEditor({
@@ -55,6 +61,14 @@ const ArticleEditorBody: FC<Props> = ({ article }) => {
     onUpdate: ({ editor: updated }) =>
       scheduleSave({ contentJson: updated.getJSON() })
   });
+
+  // Apply content queued for this article (e.g. "Insert into article" from an Inspo piece).
+  // insertContent triggers onUpdate, so autosave picks it up.
+  useEffect(() => {
+    if (!editor || !pendingInsert) return;
+    editor.chain().focus("end").insertContent(pendingInsert).run();
+    clearInsert(article.id);
+  }, [editor, pendingInsert, clearInsert, article.id]);
 
   // Grow the title field with its text.
   useLayoutEffect(() => {
