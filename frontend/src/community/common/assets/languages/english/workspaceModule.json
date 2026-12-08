@@ -9,14 +9,14 @@
     "newArticle": "New article",
     "newProject": "New project",
     "articleCount_one": "{{count}} article",
-    "articleCount_other": "{{count}} articles"
+    "articleCount_other": "{{count}} articles",
+    "loadFailed": "Projects could not be loaded."
   },
   "editor": {
     "label": "Editor",
     "openArticles": "Open articles",
     "newArticle": "New article (Alt+N)",
     "closeTab": "Close (Alt+W)",
-    "closeTabLabel": "Close tab",
     "closedToast": "Closed “{{title}}”",
     "noArticlesOpen": "No articles open",
     "newArticleButton": "New article · Alt+N",

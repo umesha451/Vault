@@ -1,5 +1,6 @@
 import { FC, ReactNode, useState } from "react";
 
+import LoadingState from "~community/common/components/atoms/LoadingState/LoadingState";
 import RowMenu from "~community/common/components/molecules/RowMenu/RowMenu";
 import ConfirmDialog from "~community/common/components/organisms/ConfirmDialog/ConfirmDialog";
 import { ToastType } from "~community/common/enums/ToastType";
@@ -78,7 +79,8 @@ const InspoPieceView: FC<Props> = ({
     );
   }
 
-  if (!piece) return null;
+  if (!piece)
+    return <LoadingState className="mx-auto max-w-[680px] px-8 pt-10" />;
 
   const host = piece.sourceUrl && getSourceHost(piece.sourceUrl);
   const videoId =

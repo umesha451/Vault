@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, KeyboardEvent } from "react";
 
 import { useGetInspoPiece } from "~community/inspo/api/InspoApi";
 import EditorTab from "~community/workspace/components/molecules/EditorTab/EditorTab";
@@ -8,6 +8,8 @@ interface Props {
   isActive: boolean;
   onActivate: () => void;
   onClose: () => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+  tabRef: (element: HTMLButtonElement | null) => void;
 }
 
 const PieceTab: FC<Props> = ({ pieceId, ...tabProps }) => {

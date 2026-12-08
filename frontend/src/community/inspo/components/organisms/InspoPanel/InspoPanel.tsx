@@ -29,7 +29,7 @@ const InspoPanel: FC<Props> = ({
   const { data: graph } = useGetInspoGraph({ projectId, articleId });
 
   return (
-    <div className="flex min-h-0 flex-[1_1_0] flex-col">
+    <div className="flex min-h-0 flex-[1_1_0] flex-col max-wide:flex-auto">
       <div className="flex gap-2 px-3 pt-3">
         <button
           type="button"

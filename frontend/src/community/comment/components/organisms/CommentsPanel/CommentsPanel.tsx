@@ -29,7 +29,7 @@ const CommentsPanel: FC<Props> = ({
   if (!list) return null;
 
   return (
-    <div className="flex min-h-0 flex-[1_1_0] flex-col gap-2.5 overflow-y-auto px-4 py-3.5">
+    <div className="flex min-h-0 flex-[1_1_0] flex-col gap-2.5 overflow-y-auto px-4 py-3.5 max-wide:flex-auto">
       {list.comments.length === 0 && (
         <p className="m-0 text-label text-text-faint">
           {translateText(["empty"])}

@@ -159,7 +159,6 @@ const SidePanel: FC = () => {
                 id={`side-panel-tab-${item.view}`}
                 aria-selected={isSelected}
                 aria-controls={`side-panel-view-${item.view}`}
-                aria-label={getTabLabel(item)}
                 title={getTabLabel(item)}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setSidePanelView(item.view)}
@@ -172,6 +171,8 @@ const SidePanel: FC = () => {
                 ].join(" ")}
               >
                 <Icon name={item.icon} size={18} />
+                {/* The name comes from this text, so the visible badge needs no aria-label. */}
+                <span className="sr-only">{getTabLabel(item)}</span>
                 {getTabBadge(item) && (
                   <span aria-hidden="true">{getTabBadge(item)}</span>
                 )}
@@ -185,7 +186,7 @@ const SidePanel: FC = () => {
         role="tabpanel"
         id={`side-panel-view-${activeConfig.view}`}
         aria-labelledby={`side-panel-tab-${activeConfig.view}`}
-        className="flex min-h-0 flex-[1_1_0] flex-col"
+        className="flex min-h-0 flex-[1_1_0] flex-col max-wide:min-h-80 max-wide:flex-auto"
       >
         {renderView()}
       </div>

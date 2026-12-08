@@ -2,6 +2,8 @@ import { FC, useState } from "react";
 
 import { useDeleteArticle } from "~community/article/api/ArticleApi";
 import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
+import LoadingState from "~community/common/components/atoms/LoadingState/LoadingState";
+import ErrorState from "~community/common/components/molecules/ErrorState/ErrorState";
 import ConfirmDialog, {
   ConfirmDialogContent
 } from "~community/common/components/organisms/ConfirmDialog/ConfirmDialog";
@@ -35,7 +37,7 @@ const ProjectTree: FC = () => {
   const articleText = useTranslator("articleModule");
   const showErrorToast = useApiErrorToast();
   const { setToastMessage } = useToast();
-  const { data: tree } = useGetProjectTree();
+  const { data: tree, isError, refetch } = useGetProjectTree();
   const expandedProjectIds = useWorkspaceStore(
     (state) => state.expandedProjectIds
   );
@@ -129,7 +131,17 @@ const ProjectTree: FC = () => {
     };
   };
 
-  if (!tree) return null;
+  if (isError) {
+    return (
+      <ErrorState
+        message={translateText(["loadFailed"])}
+        onRetry={() => refetch()}
+        className="px-2.5"
+      />
+    );
+  }
+
+  if (!tree) return <LoadingState className="px-2.5" />;
 
   if (tree.projects.length === 0) {
     return (

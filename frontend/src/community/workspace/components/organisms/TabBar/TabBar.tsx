@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, KeyboardEvent, useRef } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
@@ -20,6 +20,36 @@ const TabBar: FC = () => {
   const selectProject = useWorkspaceStore((state) => state.selectProject);
   const closeTab = useCloseTab();
   const { createNewArticle } = useNewArticle();
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const focusTab = (index: number): void => {
+    const tab = tabs[index];
+    if (!tab) return;
+    activateTab(getTabKey(tab));
+    selectProject(tab.projectId);
+    const element = tabRefs.current[index];
+    if (element) element.focus();
+  };
+
+  const handleKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ): void => {
+    const last = tabs.length - 1;
+    const targets: Record<string, number> = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last
+    };
+    if (event.key in targets) {
+      event.preventDefault();
+      focusTab(targets[event.key]);
+    } else if (event.key === "Delete") {
+      event.preventDefault();
+      closeTab(getTabKey(tabs[index]));
+    }
+  };
 
   return (
     <>
@@ -28,9 +58,14 @@ const TabBar: FC = () => {
         aria-label={translateText(["openArticles"])}
         className="flex min-w-0 gap-0.5 overflow-x-auto"
       >
-        {tabs.map((tab) => {
+        {tabs.map((tab, index) => {
           const key = getTabKey(tab);
           const tabProps = {
+            onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) =>
+              handleKeyDown(event, index),
+            tabRef: (element: HTMLButtonElement | null) => {
+              tabRefs.current[index] = element;
+            },
             isActive: key === activeTabKey,
             onActivate: () => {
               activateTab(key);

@@ -2,6 +2,7 @@ import { FC } from "react";
 
 import { useGetArticle } from "~community/article/api/ArticleApi";
 import ArticleEditorBody from "~community/article/components/organisms/ArticleEditorBody/ArticleEditorBody";
+import LoadingState from "~community/common/components/atoms/LoadingState/LoadingState";
 import useTranslator from "~community/common/hooks/useTranslator";
 
 interface Props {
@@ -32,7 +33,8 @@ const ArticleEditor: FC<Props> = ({ articleId, showComments, onCloseTab }) => {
     );
   }
 
-  if (!article) return null;
+  if (!article)
+    return <LoadingState className="mx-auto max-w-[680px] px-8 pt-11" />;
 
   return <ArticleEditorBody article={article} showComments={showComments} />;
 };

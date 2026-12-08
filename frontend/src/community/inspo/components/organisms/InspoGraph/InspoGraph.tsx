@@ -35,7 +35,7 @@ const InspoGraph: FC<Props> = ({
     <div
       role="group"
       aria-label={translateText(["graphLabel"], { title: hubLabel })}
-      className="relative mx-2 mt-1.5 min-h-[260px] flex-[1_1_0]"
+      className="relative mx-2 mt-1.5 min-h-[260px] flex-[1_1_0] max-wide:h-[360px] max-wide:flex-none"
     >
       <svg
         aria-hidden="true"
