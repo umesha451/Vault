@@ -1,11 +1,13 @@
 import { FC, KeyboardEvent, useRef } from "react";
 
+import { useGetComments } from "~community/comment/api/CommentApi";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
 import { useGetInspoGraph } from "~community/inspo/api/InspoApi";
 import ReadabilityPanel from "~community/readability/components/organisms/ReadabilityPanel/ReadabilityPanel";
 import useReadabilityReport from "~community/readability/hooks/useReadabilityReport";
+import SidePanelCommentsView from "~community/workspace/components/molecules/SidePanelCommentsView/SidePanelCommentsView";
 import SidePanelInspoView from "~community/workspace/components/molecules/SidePanelInspoView/SidePanelInspoView";
 import { SidePanelView } from "~community/workspace/enums/SidePanelView";
 import { TabKind } from "~community/workspace/enums/TabKind";
@@ -64,6 +66,10 @@ const SidePanel: FC = () => {
   const inspoText = useTranslator("inspoModule", "panel");
   const inspoContext = useInspoContext();
   const pieceCount = useInspoPieceCount(inspoContext);
+  const commentText = useTranslator("commentModule", "panel");
+  const commentProjectId = activeTab ? activeTab.projectId : null;
+  const { data: commentList } = useGetComments(commentProjectId);
+  const openCommentCount = commentList ? commentList.comments.length : null;
 
   // The Readability tab shows the grade ("G8"), the Inspo tab the number of pieces.
   const getTabLabel = (item: ViewConfig): string => {
@@ -72,6 +78,9 @@ const SidePanel: FC = () => {
     }
     if (item.view === SidePanelView.INSPO && pieceCount !== null) {
       return inspoText(["tabLabel"], { count: pieceCount });
+    }
+    if (item.view === SidePanelView.COMMENTS && openCommentCount !== null) {
+      return commentText(["tabLabel"], { count: openCommentCount });
     }
     return translateText([item.labelKey]);
   };
@@ -82,6 +91,9 @@ const SidePanel: FC = () => {
     }
     if (item.view === SidePanelView.INSPO && pieceCount !== null) {
       return String(pieceCount);
+    }
+    if (item.view === SidePanelView.COMMENTS && openCommentCount !== null) {
+      return String(openCommentCount);
     }
     return null;
   };
@@ -97,6 +109,9 @@ const SidePanel: FC = () => {
     }
     if (activeConfig.view === SidePanelView.INSPO && inspoContext) {
       return <SidePanelInspoView context={inspoContext} />;
+    }
+    if (activeConfig.view === SidePanelView.COMMENTS && commentProjectId) {
+      return <SidePanelCommentsView projectId={commentProjectId} />;
     }
     return (
       <p className="m-0 flex flex-1 items-center justify-center p-6 text-center text-label text-text-faint">

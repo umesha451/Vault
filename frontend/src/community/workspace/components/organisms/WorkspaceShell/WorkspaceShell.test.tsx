@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { useCommentStore } from "~community/comment/store/commentStore";
 import Toast from "~community/common/components/molecules/Toast/Toast";
 import { useToastStore } from "~community/common/store/toastStore";
 import WorkspaceShell from "~community/workspace/components/organisms/WorkspaceShell/WorkspaceShell";
@@ -34,8 +35,31 @@ const fakeDb = {
     sourceUrl: string | null;
     excerpt: string | null;
   }>,
-  links: [] as Array<{ articleId: number; pieceId: number }>
+  links: [] as Array<{ articleId: number; pieceId: number }>,
+  comments: [] as Array<{
+    id: number;
+    articleId: number | null;
+    pieceId: number | null;
+    quote: string | null;
+    body: string;
+    resolved: boolean;
+    replies: Array<{ id: number; body: string }>;
+  }>
 };
+
+const CREATED_AT = "2026-12-08T10:00:00Z";
+
+const toThread = (comment: (typeof fakeDb.comments)[number]) => ({
+  ...comment,
+  target: comment.articleId ? "ARTICLE" : "PIECE",
+  authorId: 1,
+  createdAt: CREATED_AT,
+  replies: comment.replies.map((reply) => ({
+    ...reply,
+    authorId: 1,
+    createdAt: CREATED_AT
+  }))
+});
 
 const ok = (result: object) => Promise.resolve({ data: { results: [result] } });
 
@@ -43,6 +67,25 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
   __esModule: true,
   default: {
     get: jest.fn((url: string, config?: { params: { articleId: number } }) => {
+      if (url === "/v1/comments") {
+        return ok({
+          comments: fakeDb.comments
+            .filter((comment) => !comment.resolved)
+            .map((comment) => ({
+              ...toThread(comment),
+              targetTitle: "Slow web",
+              replyCount: comment.replies.length
+            }))
+        });
+      }
+      if (url.startsWith("/v1/comments/")) {
+        const comment = fakeDb.comments.find(
+          (item) => item.id === Number(url.split("/").pop())
+        );
+        return comment
+          ? ok(toThread(comment))
+          : Promise.reject(new Error("not found"));
+      }
       if (url === "/v1/inspo/graph" && config) {
         return ok({
           nodes: fakeDb.pieces.map((piece) => ({
@@ -96,6 +139,21 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
           fakeDb.pieces.push(piece);
           return ok(piece);
         }
+        if (url.startsWith("/v1/comments/") && url.endsWith("/replies")) {
+          const comment = fakeDb.comments.find(
+            (item) => item.id === Number(url.split("/")[3])
+          );
+          const reply = {
+            id: fakeDb.nextId++,
+            body: (body as unknown as { body: string }).body
+          };
+          comment?.replies.push(reply);
+          return ok({
+            ...reply,
+            commentId: comment?.id,
+            createdAt: CREATED_AT
+          });
+        }
         if (url === "/v1/inspo/links") {
           const link = body as unknown as {
             articleId: number;
@@ -122,6 +180,14 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
     ),
     patch: jest.fn(
       (url: string, payload: { title?: string; name?: string }) => {
+        if (url.startsWith("/v1/comments/")) {
+          const comment = fakeDb.comments.find(
+            (item) => item.id === Number(url.split("/")[3])
+          );
+          if (!comment) return Promise.reject(new Error("not found"));
+          comment.resolved = url.endsWith("/resolve");
+          return ok({ id: comment.id, resolved: comment.resolved });
+        }
         const id = Number(url.split("/").pop());
         if (url.startsWith("/v1/projects/")) {
           const project = fakeDb.projects.find((item) => item.id === id);
@@ -190,6 +256,8 @@ describe("WorkspaceShell", () => {
     fakeDb.patches = [];
     fakeDb.pieces = [];
     fakeDb.links = [];
+    fakeDb.comments = [];
+    useCommentStore.setState({ openThreadId: null });
     localStorage.clear();
     useWorkspaceStore.setState(initialWorkspaceState, true);
     useToastStore.setState({ toast: null });
@@ -657,5 +725,135 @@ describe("WorkspaceShell", () => {
       await screen.findByText("Enter a YouTube video link.")
     ).toBeInTheDocument();
     expect(fakeDb.pieces).toHaveLength(0);
+  });
+
+  it("opens a comment thread from its bubble, replies, resolves and undoes", async () => {
+    const user = userEvent.setup();
+    const project = seedProject("Essays", ["Slow web"]);
+    const article = fakeDb.articles[0];
+    article.contentJson = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            { type: "text", text: "A slower web. " },
+            {
+              type: "text",
+              text: "The room where nothing is for sale.",
+              marks: [{ type: "comment", attrs: { commentId: 500 } }]
+            }
+          ]
+        }
+      ]
+    };
+    fakeDb.comments.push({
+      id: 500,
+      articleId: article.id,
+      pieceId: null,
+      quote: "The room where nothing is for sale.",
+      body: "Check the exact quote",
+      resolved: false,
+      replies: [{ id: 501, body: "Found it" }]
+    });
+    useWorkspaceStore.getState().openTab({
+      kind: "ARTICLE" as never,
+      id: article.id,
+      projectId: project.id
+    });
+    renderShell();
+
+    const bubble = await screen.findByRole("button", {
+      name: "Open comment, 2 messages"
+    });
+    expect(
+      screen.getByText("The room where nothing is for sale.", {
+        selector: ".cm-open"
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Comments, 1 open" })
+    ).toBeInTheDocument();
+
+    await user.click(bubble);
+    const thread = await screen.findByRole("dialog", {
+      name: "Comment thread"
+    });
+    expect(thread).toHaveTextContent("Check the exact quote");
+    expect(thread).toHaveTextContent("Found it");
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Reply" }),
+      "Add the year{Enter}"
+    );
+    expect(await screen.findByText("Add the year")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Open comment, 3 messages" })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Resolve" }));
+    await waitFor(() => expect(fakeDb.comments[0].resolved).toBe(true));
+    expect(await screen.findByText("Comment resolved")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /^Open comment/ })
+      ).not.toBeInTheDocument()
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "Comment thread" })
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(
+      await screen.findByRole("button", { name: "Open comment, 3 messages" })
+    ).toBeInTheDocument();
+  });
+
+  it("lists comments and shows one in its article from the Comments view", async () => {
+    const user = userEvent.setup();
+    const project = seedProject("Essays", ["Slow web", "Other"]);
+    const [article, other] = fakeDb.articles;
+    article.contentJson = {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "Commented passage.",
+              marks: [{ type: "comment", attrs: { commentId: 600 } }]
+            }
+          ]
+        }
+      ]
+    };
+    fakeDb.comments.push({
+      id: 600,
+      articleId: article.id,
+      pieceId: null,
+      quote: "Commented passage.",
+      body: "Tighten this",
+      resolved: false,
+      replies: []
+    });
+    useWorkspaceStore.getState().openTab({
+      kind: "ARTICLE" as never,
+      id: other.id,
+      projectId: project.id
+    });
+    useWorkspaceStore.getState().setSidePanelView("COMMENTS" as never);
+    renderShell();
+
+    await user.click(
+      await screen.findByRole("button", { name: /Tighten this/ })
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Comment thread" })
+    ).toHaveTextContent("Tighten this");
+    expect(screen.getByRole("tab", { name: "Slow web" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
   });
 });

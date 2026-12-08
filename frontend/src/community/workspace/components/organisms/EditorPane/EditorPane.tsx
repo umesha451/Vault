@@ -2,6 +2,7 @@ import { FC } from "react";
 
 import SaveStatus from "~community/article/components/molecules/SaveStatus/SaveStatus";
 import ArticleEditor from "~community/article/components/organisms/ArticleEditor/ArticleEditor";
+import PieceComments from "~community/comment/components/organisms/PieceComments/PieceComments";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import { IconName } from "~community/common/enums/IconName";
@@ -59,6 +60,9 @@ const EditorPane: FC = () => {
             )
           }
           onCloseTab={() => closeTab(key)}
+          commentSection={
+            <PieceComments pieceId={tab.id} projectId={tab.projectId} />
+          }
         />
       );
     }
@@ -66,6 +70,7 @@ const EditorPane: FC = () => {
       <ArticleEditor
         key={key}
         articleId={tab.id}
+        showComments={isCommentsOn}
         onCloseTab={() => closeTab(key)}
       />
     );

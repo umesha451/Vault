@@ -6,11 +6,12 @@ import useTranslator from "~community/common/hooks/useTranslator";
 
 interface Props {
   articleId: number;
+  showComments: boolean;
   onCloseTab: () => void;
 }
 
 /** Loads an article and shows its editor, or an error with a way to close the tab. */
-const ArticleEditor: FC<Props> = ({ articleId, onCloseTab }) => {
+const ArticleEditor: FC<Props> = ({ articleId, showComments, onCloseTab }) => {
   const translateText = useTranslator("articleModule", "editor");
   const { data: article, isError } = useGetArticle(articleId);
 
@@ -33,7 +34,7 @@ const ArticleEditor: FC<Props> = ({ articleId, onCloseTab }) => {
 
   if (!article) return null;
 
-  return <ArticleEditorBody article={article} />;
+  return <ArticleEditorBody article={article} showComments={showComments} />;
 };
 
 export default ArticleEditor;

@@ -70,6 +70,12 @@
   --color-tag-bg: #241f33;
   --color-tag-text: #c4b5fd;
 
+  /* Comments. */
+  --color-bubble-border: #3d3260;
+  --color-bubble-bg: #1e1a2b;
+  --color-quote-border: #4b3d78;
+  --color-comment-mark: rgba(167, 139, 250, 0.1);
+
   /* Colour squares in the Readability report. */
   --color-issue-red: #e2604f;
   --color-issue-yellow: #d9a93a;
@@ -209,4 +215,31 @@ button:disabled {
 
 .highlights-off .article-body .hl-passive {
   text-decoration: none;
+}
+
+/* Comments (CommentWidgets extension). Blocks are positioned so bubbles sit in the margin. */
+.article-body > :is(p, h2, h3, blockquote, ul, ol) {
+  position: relative;
+}
+
+.article-body .cm-open {
+  border-bottom: 2px dotted var(--color-accent);
+  background: var(--color-comment-mark);
+}
+
+.article-body .comment-bubble-host {
+  position: absolute;
+  top: 4px;
+  right: -48px;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: normal;
+  font-style: normal;
+}
+
+.article-body .comment-thread-host {
+  font-family: var(--font-sans);
+  white-space: normal;
 }
