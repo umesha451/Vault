@@ -23,6 +23,8 @@ interface FakeProject {
 
 /** In-memory stand-in for the backend behind authFetch. */
 const fakeDb = {
+  /** Simulates the backend being down for the project tree. */
+  isProjectsDown: false,
   nextId: 1,
   projects: [] as FakeProject[],
   articles: [] as FakeArticle[],
@@ -109,6 +111,9 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
       }
       if (url === "/v1/users/me") {
         return ok({ id: 1, name: "Umesha Liyanage", email: "me@vault.local" });
+      }
+      if (url === "/v1/projects" && fakeDb.isProjectsDown) {
+        return Promise.reject(new Error("Network Error"));
       }
       if (url === "/v1/projects") {
         return ok({
@@ -251,6 +256,7 @@ const seedProject = (name: string, titles: string[] = []): FakeProject => {
 describe("WorkspaceShell", () => {
   beforeEach(() => {
     fakeDb.nextId = 1;
+    fakeDb.isProjectsDown = false;
     fakeDb.projects = [];
     fakeDb.articles = [];
     fakeDb.patches = [];
@@ -269,7 +275,7 @@ describe("WorkspaceShell", () => {
     expect(
       screen.getByRole("navigation", { name: "Projects" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Editor" })).toBeInTheDocument();
+    expect(screen.getByRole("main", { name: "Editor" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Readability" })).toHaveAttribute(
       "aria-selected",
       "true"
@@ -340,7 +346,9 @@ describe("WorkspaceShell", () => {
       ).toHaveLength(3)
     );
 
-    await user.click(screen.getByRole("button", { name: "Close tab: Beta" }));
+    // The tab bar follows the ARIA tabs pattern: Delete closes the focused tab.
+    await user.click(screen.getByRole("tab", { name: "Beta" }));
+    await user.keyboard("{Delete}");
     expect(screen.queryByRole("tab", { name: "Beta" })).not.toBeInTheDocument();
     expect(screen.getByText("Closed “Beta”")).toBeInTheDocument();
 
@@ -420,9 +428,8 @@ describe("WorkspaceShell", () => {
 
     await user.click(await screen.findByRole("button", { name: /^Essays/ }));
     await user.click(screen.getByRole("button", { name: "Alpha" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Close tab: Alpha" })
-    );
+    await user.click(await screen.findByRole("tab", { name: "Alpha" }));
+    await user.keyboard("{Delete}");
     expect(
       screen.queryByRole("tab", { name: "Alpha" })
     ).not.toBeInTheDocument();
@@ -855,5 +862,48 @@ describe("WorkspaceShell", () => {
       "aria-selected",
       "true"
     );
+  });
+
+  it("moves between editor tabs with the arrow keys, Home and End", async () => {
+    const user = userEvent.setup();
+    seedProject("Essays", ["Alpha", "Beta", "Gamma"]);
+    renderShell();
+
+    await user.click(await screen.findByRole("button", { name: /^Essays/ }));
+    for (const title of ["Alpha", "Beta", "Gamma"]) {
+      await user.click(screen.getByRole("button", { name: title }));
+    }
+    const alpha = await screen.findByRole("tab", { name: "Alpha" });
+    await user.click(alpha);
+
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Beta" })).toHaveFocus();
+    expect(screen.getByRole("tab", { name: "Beta" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    await user.keyboard("{End}");
+    expect(screen.getByRole("tab", { name: "Gamma" })).toHaveFocus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Alpha" })).toHaveFocus();
+    await user.keyboard("{Home}{ArrowLeft}");
+    expect(screen.getByRole("tab", { name: "Gamma" })).toHaveFocus();
+  });
+
+  it("shows an error with Try again when projects cannot be loaded", async () => {
+    const user = userEvent.setup();
+    fakeDb.isProjectsDown = true;
+    seedProject("Essays");
+    renderShell();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Projects could not be loaded."
+    );
+
+    fakeDb.isProjectsDown = false;
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(
+      await screen.findByRole("button", { name: /^Essays/ })
+    ).toBeInTheDocument();
   });
 });

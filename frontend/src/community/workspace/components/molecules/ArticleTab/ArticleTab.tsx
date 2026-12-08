@@ -1,4 +1,4 @@
-import { FC } from "react";
+import { FC, KeyboardEvent } from "react";
 
 import { useGetArticle } from "~community/article/api/ArticleApi";
 import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
@@ -10,6 +10,8 @@ interface Props {
   isActive: boolean;
   onActivate: () => void;
   onClose: () => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+  tabRef: (element: HTMLButtonElement | null) => void;
 }
 
 const ArticleTab: FC<Props> = ({ articleId, ...tabProps }) => {

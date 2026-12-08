@@ -92,9 +92,9 @@ const LeftNav: FC = () => {
         >
           <Icon name={IconName.LOGO} size={16} />
         </div>
-        <span className="flex-1 font-serif text-article font-semibold">
+        <h1 className="m-0 flex-1 font-serif text-article font-semibold">
           {translateText(["appName"])}
-        </span>
+        </h1>
         <IconButton label={translateText(["collapse"])} onClick={toggleNav}>
           <Icon name={IconName.SIDEBAR_LEFT} size={17} />
         </IconButton>

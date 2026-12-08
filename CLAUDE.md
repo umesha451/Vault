@@ -6,9 +6,9 @@ Product, design and decisions: `VAULT_HANDOFF.md`. Visual reference: `design/vau
 ## Stack
 - `backend/` — Java 21, Spring Boot 4, PostgreSQL, Liquibase, JPA (+ Criteria metamodel), MapStruct, Lombok.
 - `frontend/` — Next.js (pages router), React 19, TypeScript, TanStack Query, axios (`authFetch`), zustand,
-  Formik + Yup, Tailwind 4, react-i18next, luxon, TipTap (editor).
-- `docker-compose.yml` — Postgres for local dev. Image storage is decided in phase 3 (MinIO no longer
-  publishes free Docker images).
+  Formik + Yup, Tailwind 4, react-i18next, luxon, TipTap (editor), d3-force (Inspo graph layout).
+- `docker-compose.yml` — Postgres for local dev. Uploaded images go to `backend/data/uploads`
+  (`FileStorage` / `LocalFileStorage`; an S3 implementation can replace it).
 
 ## Conventions
 Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. Vault-specific notes:
@@ -18,6 +18,8 @@ Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. 
 - Message enums are one per module (`CommonMessageConstant`, …), keys `api.error.<module>.<kebab>`, text in
   `backend/src/main/resources/messages/vault-messages.properties`.
 - Design tokens live in `frontend/src/styles/globals.css` (`--color-*`). No colour literals in components.
+- Accessibility: keep axe-core at zero violations; editor tabs follow the WAI-ARIA tabs pattern (Delete
+  closes the focused tab), dialogs use the native modal `<dialog>`.
 
 Architecture:
 - Backend entities own their state changes (`Project.create/rename/deactivate`, `Article.createIn/update/

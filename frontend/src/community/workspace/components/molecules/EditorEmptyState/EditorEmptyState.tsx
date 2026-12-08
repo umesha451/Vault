@@ -29,9 +29,9 @@ const EditorEmptyState: FC = () => {
 
   return (
     <div className="flex h-full min-h-80 flex-col items-center justify-center gap-3.5 p-6 text-center text-text-muted">
-      <h1 className="m-0 font-serif text-title font-normal text-text">
+      <h2 className="m-0 font-serif text-title font-normal text-text">
         {translateText([hasProjects ? "noArticlesOpen" : "noProjectsTitle"])}
-      </h1>
+      </h2>
       {tree && !hasProjects && (
         <p className="m-0 text-label text-text-faint">
           {translateText(["noProjectsHint"])}

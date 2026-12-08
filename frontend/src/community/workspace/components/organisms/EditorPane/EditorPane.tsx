@@ -77,7 +77,7 @@ const EditorPane: FC = () => {
   };
 
   return (
-    <section
+    <main
       aria-label={translateText(["label"])}
       className="flex min-w-0 flex-[1_1_0] flex-col max-wide:basis-full"
     >
@@ -143,7 +143,7 @@ const EditorPane: FC = () => {
       >
         {activeTab ? renderTab(activeTab) : <EditorEmptyState />}
       </div>
-    </section>
+    </main>
   );
 };
 
