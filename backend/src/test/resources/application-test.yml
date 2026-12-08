@@ -3,3 +3,6 @@ spring:
     url: ${VAULT_TEST_DB_URL:jdbc:postgresql://localhost:5432/vault_test}
     username: ${VAULT_DB_USERNAME:vault}
     password: ${VAULT_DB_PASSWORD:vault}
+
+vault:
+  storage-local-dir: target/test-uploads

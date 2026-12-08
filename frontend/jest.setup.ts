@@ -11,3 +11,11 @@ HTMLDialogElement.prototype.showModal = function showModal(
 HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
   this.removeAttribute("open");
 };
+
+// jsdom does not lay out text: give ProseMirror empty measurements when it scrolls.
+Range.prototype.getClientRects = function getClientRects() {
+  return [] as unknown as DOMRectList;
+};
+Range.prototype.getBoundingClientRect = function getBoundingClientRect() {
+  return new DOMRect();
+};

@@ -1,4 +1,6 @@
-/** What an editor tab shows. Inspo pieces join in phase 3. */
+/** What an editor tab shows. */
 export enum TabKind {
-  ARTICLE = "ARTICLE"
+  ARTICLE = "ARTICLE",
+  /** An Inspo piece. */
+  PIECE = "PIECE"
 }

@@ -6,13 +6,19 @@ import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
+import InspoPieceView from "~community/inspo/components/organisms/InspoPieceView/InspoPieceView";
 import ReadabilityGrade from "~community/readability/components/molecules/ReadabilityGrade/ReadabilityGrade";
 import EditorEmptyState from "~community/workspace/components/molecules/EditorEmptyState/EditorEmptyState";
 import TabBar from "~community/workspace/components/organisms/TabBar/TabBar";
+import { TabKind } from "~community/workspace/enums/TabKind";
 import useActiveTab from "~community/workspace/hooks/useActiveTab";
 import useCloseTab from "~community/workspace/hooks/useCloseTab";
+import useInsertPiece from "~community/workspace/hooks/useInsertPiece";
 import useToggleSidePanel from "~community/workspace/hooks/useToggleSidePanel";
-import { getTabKey } from "~community/workspace/store/slices/tabsSlice";
+import {
+  WorkspaceTab,
+  getTabKey
+} from "~community/workspace/store/slices/tabsSlice";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 const EditorPane: FC = () => {
@@ -26,12 +32,43 @@ const EditorPane: FC = () => {
   const setFocusMode = useWorkspaceStore((state) => state.setFocusMode);
   const toggleSidePanel = useToggleSidePanel();
   const closeTab = useCloseTab();
+  const insertPiece = useInsertPiece();
+  const forgetTabs = useWorkspaceStore((state) => state.forgetTabs);
   const activeTab = useActiveTab();
+  const isArticleTab = activeTab && activeTab.kind === TabKind.ARTICLE;
 
   const isSidePanelVisible = isSidePanelOpen && !isFocusMode;
 
   const handleFocusMode = (): void => {
     setFocusMode(!isFocusMode);
+  };
+
+  const renderTab = (tab: WorkspaceTab) => {
+    const key = getTabKey(tab);
+    if (tab.kind === TabKind.PIECE) {
+      const articleId = tab.articleId;
+      return (
+        <InspoPieceView
+          key={key}
+          pieceId={tab.id}
+          canInsert={Boolean(articleId)}
+          onInsert={(piece) => articleId && insertPiece(piece, articleId)}
+          onDelete={() =>
+            forgetTabs(
+              (item) => item.kind === TabKind.PIECE && item.id === tab.id
+            )
+          }
+          onCloseTab={() => closeTab(key)}
+        />
+      );
+    }
+    return (
+      <ArticleEditor
+        key={key}
+        articleId={tab.id}
+        onCloseTab={() => closeTab(key)}
+      />
+    );
   };
 
   return (
@@ -42,7 +79,7 @@ const EditorPane: FC = () => {
       <div className="flex h-[46px] items-end gap-0.5 border-b border-border bg-panel px-2">
         <TabBar />
         <div className="flex-1" />
-        {activeTab && (
+        {activeTab && isArticleTab && (
           <>
             <SaveStatus articleId={activeTab.id} />
             <ReadabilityGrade articleId={activeTab.id} />
@@ -99,15 +136,7 @@ const EditorPane: FC = () => {
           isHighlightOn ? "" : "highlights-off"
         ].join(" ")}
       >
-        {activeTab ? (
-          <ArticleEditor
-            key={getTabKey(activeTab)}
-            articleId={activeTab.id}
-            onCloseTab={() => closeTab(getTabKey(activeTab))}
-          />
-        ) : (
-          <EditorEmptyState />
-        )}
+        {activeTab ? renderTab(activeTab) : <EditorEmptyState />}
       </div>
     </section>
   );

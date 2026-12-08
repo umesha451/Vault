@@ -9,6 +9,11 @@
     "resourceNotFound": "That item no longer exists.",
     "validation": "Some fields are invalid.",
     "projectNotFound": "That project no longer exists.",
-    "articleNotFound": "That article no longer exists."
+    "articleNotFound": "That article no longer exists.",
+    "pieceNotFound": "That piece no longer exists.",
+    "linkTargetNotFound": "The article and the piece must be in the same project.",
+    "unsupportedImageType": "Use a PNG, JPEG, GIF or WebP image.",
+    "youtubeUrlRequired": "Add a YouTube video link.",
+    "fileTooLarge": "The file is too large. The limit is 10 MB."
   }
 }

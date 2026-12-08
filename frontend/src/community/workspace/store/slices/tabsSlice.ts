@@ -6,6 +6,8 @@ export interface WorkspaceTab {
   kind: TabKind;
   id: number;
   projectId: number;
+  /** For a piece tab: the article whose graph it was opened from. */
+  articleId?: number;
 }
 
 export interface ClosedTab {

@@ -25,7 +25,16 @@ const fakeDb = {
   nextId: 1,
   projects: [] as FakeProject[],
   articles: [] as FakeArticle[],
-  patches: [] as Array<{ id: number; payload: object }>
+  patches: [] as Array<{ id: number; payload: object }>,
+  pieces: [] as Array<{
+    id: number;
+    projectId: number;
+    type: string;
+    title: string;
+    sourceUrl: string | null;
+    excerpt: string | null;
+  }>,
+  links: [] as Array<{ articleId: number; pieceId: number }>
 };
 
 const ok = (result: object) => Promise.resolve({ data: { results: [result] } });
@@ -33,7 +42,28 @@ const ok = (result: object) => Promise.resolve({ data: { results: [result] } });
 jest.mock("~community/common/utils/axiosInterceptor", () => ({
   __esModule: true,
   default: {
-    get: jest.fn((url: string) => {
+    get: jest.fn((url: string, config?: { params: { articleId: number } }) => {
+      if (url === "/v1/inspo/graph" && config) {
+        return ok({
+          nodes: fakeDb.pieces.map((piece) => ({
+            id: piece.id,
+            type: piece.type,
+            title: piece.title,
+            isLinked: fakeDb.links.some(
+              (link) =>
+                link.pieceId === piece.id &&
+                link.articleId === config.params.articleId
+            )
+          }))
+        });
+      }
+      if (url.startsWith("/v1/inspo/pieces/")) {
+        const id = Number(url.split("/").pop());
+        const piece = fakeDb.pieces.find((item) => item.id === id);
+        return piece
+          ? ok({ ...piece, hasImage: false, createdAt: "2026-12-08T10:00:00Z" })
+          : Promise.reject(new Error("not found"));
+      }
       if (url === "/v1/users/me") {
         return ok({ id: 1, name: "Umesha Liyanage", email: "me@vault.local" });
       }
@@ -52,8 +82,28 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
       return article ? ok(article) : Promise.reject(new Error("not found"));
     }),
     post: jest.fn(
-      (url: string, body: { name?: string; projectId?: number }) => {
+      (url: string, body: { name?: string; projectId?: number } & FormData) => {
         const now = new Date().toISOString();
+        if (url === "/v1/inspo/pieces") {
+          const piece = {
+            id: fakeDb.nextId++,
+            projectId: Number(body.get("projectId")),
+            type: String(body.get("type")),
+            title: String(body.get("title")),
+            sourceUrl: String(body.get("sourceUrl")) || null,
+            excerpt: String(body.get("excerpt")) || null
+          };
+          fakeDb.pieces.push(piece);
+          return ok(piece);
+        }
+        if (url === "/v1/inspo/links") {
+          const link = body as unknown as {
+            articleId: number;
+            pieceId: number;
+          };
+          fakeDb.links.push(link);
+          return ok(link);
+        }
         if (url === "/v1/projects") {
           const project = { id: fakeDb.nextId++, name: body.name as string };
           fakeDb.projects.push(project);
@@ -138,6 +188,8 @@ describe("WorkspaceShell", () => {
     fakeDb.projects = [];
     fakeDb.articles = [];
     fakeDb.patches = [];
+    fakeDb.pieces = [];
+    fakeDb.links = [];
     localStorage.clear();
     useWorkspaceStore.setState(initialWorkspaceState, true);
     useToastStore.setState({ toast: null });
@@ -509,5 +561,101 @@ describe("WorkspaceShell", () => {
     expect(
       screen.getByText("really", { selector: ".highlights-off .hl-blue" })
     ).toBeInTheDocument();
+  });
+
+  it("adds an excerpt to Inspo, opens it from the graph and inserts it into the article", async () => {
+    const user = userEvent.setup();
+    const project = seedProject("Essays", ["Slow web"]);
+    const articleId = fakeDb.articles[0].id;
+    useWorkspaceStore.getState().openTab({
+      kind: "ARTICLE" as never,
+      id: articleId,
+      projectId: project.id
+    });
+    renderShell();
+    await screen.findByRole("textbox", { name: "Article title" });
+
+    await user.click(await screen.findByRole("tab", { name: /^Inspo/ }));
+    expect(
+      await screen.findByText(
+        "Nothing here yet. Add an excerpt, image, video or link."
+      )
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Add to Inspo" }));
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    expect(
+      await screen.findByText("Give the piece a title.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Paste the excerpt you want to keep.")
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Sloan");
+    await user.type(
+      screen.getByRole("textbox", { name: "Excerpt" }),
+      "The room where nothing is for sale."
+    );
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    expect(await screen.findByText("Added to Inspo")).toBeInTheDocument();
+    expect(fakeDb.links).toEqual([{ articleId, pieceId: fakeDb.pieces[0].id }]);
+    expect(
+      await screen.findByRole("tab", { name: "Inspo, 1 piece" })
+    ).toBeInTheDocument();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Article: Sloan, used in this article"
+      })
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Sloan" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Sloan" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Insert into article" })
+    );
+    expect(
+      await screen.findByText("The room where nothing is for sale.", {
+        selector: "blockquote p"
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Slow web" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+  });
+
+  it("validates a YouTube link in Add to Inspo", async () => {
+    const user = userEvent.setup();
+    const project = seedProject("Essays", ["Slow web"]);
+    useWorkspaceStore.getState().openTab({
+      kind: "ARTICLE" as never,
+      id: fakeDb.articles[0].id,
+      projectId: project.id
+    });
+    useWorkspaceStore.getState().setSidePanelView("INSPO" as never);
+    renderShell();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Add to Inspo" })
+    );
+    await user.click(screen.getByRole("radio", { name: "YouTube" }));
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Talk");
+    await user.type(
+      screen.getByRole("textbox", { name: "YouTube link" }),
+      "https://vimeo.com/1"
+    );
+    await user.click(screen.getByRole("button", { name: "Add" }));
+
+    expect(
+      await screen.findByText("Enter a YouTube video link.")
+    ).toBeInTheDocument();
+    expect(fakeDb.pieces).toHaveLength(0);
   });
 });

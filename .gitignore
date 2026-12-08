@@ -19,3 +19,4 @@ frontend/*.tsbuildinfo
 .env
 .env.local
 frontend/.env.local
+backend/data/

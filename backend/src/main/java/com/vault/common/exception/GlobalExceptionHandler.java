@@ -14,7 +14,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.io.IOException;
 
 import java.util.stream.Collectors;
 
@@ -57,6 +60,18 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<ResponseEntityDto> handleNoResource(NoResourceFoundException exception) {
 		return buildResponse(HttpStatus.NOT_FOUND, CommonMessageConstant.COMMON_ERROR_RESOURCE_NOT_FOUND);
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ResponseEntityDto> handleFileTooLarge(MaxUploadSizeExceededException exception) {
+		return buildResponse(HttpStatus.BAD_REQUEST, CommonMessageConstant.COMMON_ERROR_FILE_TOO_LARGE);
+	}
+
+	/** Storage failures propagate here from FileStorage; services do not catch them. */
+	@ExceptionHandler(IOException.class)
+	public ResponseEntity<ResponseEntityDto> handleFileStorage(IOException exception) {
+		log.error("handleFileStorage: file storage failed", exception);
+		return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, CommonMessageConstant.COMMON_ERROR_FILE_STORAGE);
 	}
 
 	@ExceptionHandler(Exception.class)
