@@ -19,6 +19,14 @@ Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. 
   `backend/src/main/resources/messages/vault-messages.properties`.
 - Design tokens live in `frontend/src/styles/globals.css` (`--color-*`). No colour literals in components.
 
+Architecture:
+- Backend entities own their state changes (`Project.create/rename/deactivate`, `Article.createIn/update/
+  deactivate`); no public setters. Services orchestrate: load (ownership-scoped), call domain methods, save, map.
+- User-facing messages go through `MessageResolver` (common), never `MessageSource` directly.
+- Frontend layers: `workspace` (composes the screen, owns tabs/layout/nav) → feature modules (`article`,
+  `project`, `readability`, `inspo`, `comment`, `user`) → `common`. Each feature owns its zustand store.
+  Features never import `workspace` and `common` never imports a feature (ESLint `no-restricted-imports`).
+
 Hard rules (summary): one endpoint = one service = one response DTO; one repository method per operation; no
 try/catch; no new util classes; frontend never writes `undefined`, no `??`/`||` fallbacks, no DOM query selectors.
 

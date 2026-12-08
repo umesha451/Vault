@@ -10,24 +10,12 @@ import {
   createProjectNavSlice
 } from "~community/workspace/store/slices/projectNavSlice";
 import {
-  ReadabilitySlice,
-  createReadabilitySlice
-} from "~community/workspace/store/slices/readabilitySlice";
-import {
-  SaveStatusSlice,
-  createSaveStatusSlice
-} from "~community/workspace/store/slices/saveStatusSlice";
-import {
   TabsSlice,
   createTabsSlice
 } from "~community/workspace/store/slices/tabsSlice";
 
 /** UI state only. Server data lives in React Query, never here. */
-export type WorkspaceStore = LayoutSlice &
-  TabsSlice &
-  ProjectNavSlice &
-  SaveStatusSlice &
-  ReadabilitySlice;
+export type WorkspaceStore = LayoutSlice & TabsSlice & ProjectNavSlice;
 
 const WORKSPACE_STORAGE_KEY = "vault-workspace";
 
@@ -36,9 +24,7 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
     (...args) => ({
       ...createLayoutSlice(...args),
       ...createTabsSlice(...args),
-      ...createProjectNavSlice(...args),
-      ...createSaveStatusSlice(...args),
-      ...createReadabilitySlice(...args)
+      ...createProjectNavSlice(...args)
     }),
     {
       name: WORKSPACE_STORAGE_KEY,

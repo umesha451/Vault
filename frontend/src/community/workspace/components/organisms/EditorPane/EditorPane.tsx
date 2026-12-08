@@ -6,6 +6,7 @@ import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
+import ReadabilityGrade from "~community/readability/components/molecules/ReadabilityGrade/ReadabilityGrade";
 import EditorEmptyState from "~community/workspace/components/molecules/EditorEmptyState/EditorEmptyState";
 import TabBar from "~community/workspace/components/organisms/TabBar/TabBar";
 import useActiveTab from "~community/workspace/hooks/useActiveTab";
@@ -41,7 +42,12 @@ const EditorPane: FC = () => {
       <div className="flex h-[46px] items-end gap-0.5 border-b border-border bg-panel px-2">
         <TabBar />
         <div className="flex-1" />
-        {activeTab && <SaveStatus articleId={activeTab.id} />}
+        {activeTab && (
+          <>
+            <SaveStatus articleId={activeTab.id} />
+            <ReadabilityGrade articleId={activeTab.id} />
+          </>
+        )}
         <div className="mb-1.5 flex items-center gap-0.5">
           <IconButton
             label={translateText([

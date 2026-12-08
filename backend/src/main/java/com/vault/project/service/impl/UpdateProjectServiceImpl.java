@@ -35,7 +35,7 @@ public class UpdateProjectServiceImpl implements UpdateProjectService {
 		User currentUser = currentUserService.getCurrentUser();
 		Project project = projectDao.findByIdAndOwnerIdAndIsActiveTrue(id, currentUser.getId())
 			.orElseThrow(() -> new EntityNotFoundException(ProjectMessageConstant.PROJECT_ERROR_PROJECT_NOT_FOUND));
-		project.setName(requestDto.getName().strip());
+		project.rename(requestDto.getName());
 
 		Project savedProject = projectDao.save(project);
 		UpdateProjectResponseDto response = projectMapper.projectToUpdateProjectResponseDto(savedProject);

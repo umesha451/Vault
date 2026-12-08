@@ -4,8 +4,10 @@ import Icon from "~community/common/components/atoms/Icon/Icon";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
 import ReadabilityPanel from "~community/readability/components/organisms/ReadabilityPanel/ReadabilityPanel";
-import useActiveReadabilityReport from "~community/readability/hooks/useActiveReadabilityReport";
+import useReadabilityReport from "~community/readability/hooks/useReadabilityReport";
 import { SidePanelView } from "~community/workspace/enums/SidePanelView";
+import { TabKind } from "~community/workspace/enums/TabKind";
+import useActiveTab from "~community/workspace/hooks/useActiveTab";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 interface ViewConfig {
@@ -42,7 +44,11 @@ const SidePanel: FC = () => {
   const setSidePanelView = useWorkspaceStore((state) => state.setSidePanelView);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const readabilityText = useTranslator("readabilityModule", "panel");
-  const report = useActiveReadabilityReport();
+  const activeTab = useActiveTab();
+  const isHighlightOn = useWorkspaceStore((state) => state.isHighlightOn);
+  const activeArticleId =
+    activeTab && activeTab.kind === TabKind.ARTICLE ? activeTab.id : null;
+  const report = useReadabilityReport(activeArticleId);
   const grade = report && report.grade !== null ? report.grade : null;
 
   // The Readability tab shows the grade ("G8") once an article has text.
@@ -121,7 +127,10 @@ const SidePanel: FC = () => {
         className="flex min-h-0 flex-[1_1_0] flex-col"
       >
         {activeConfig.view === SidePanelView.READABILITY ? (
-          <ReadabilityPanel />
+          <ReadabilityPanel
+            articleId={activeArticleId}
+            isHighlightOn={isHighlightOn}
+          />
         ) : (
           <p className="m-0 flex flex-1 items-center justify-center p-6 text-center text-label text-text-faint">
             {translateText([activeConfig.emptyKey])}

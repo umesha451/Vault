@@ -6,13 +6,12 @@ import {
   TARGET_GRADE,
   VERY_HARD_GRADE
 } from "~community/readability/constants/readabilityConstants";
-import useActiveReadabilityReport from "~community/readability/hooks/useActiveReadabilityReport";
+import useReadabilityReport from "~community/readability/hooks/useReadabilityReport";
 import {
   IssueExample,
   IssueKind,
   IssueSummary
 } from "~community/readability/types/ReadabilityTypes";
-import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 const SQUARE_CLASS: Record<IssueKind, string> = {
   [IssueKind.VERY_HARD]: "bg-issue-red",
@@ -31,13 +30,19 @@ const getVerdictKey = (grade: number): string => {
   return "verdictHard";
 };
 
-/** Readability report for the active article: grade, statistics and issues with fixes. */
-const ReadabilityPanel: FC = () => {
+interface Props {
+  /** Article shown in the editor, or null when none is open. */
+  articleId: number | null;
+  /** Mirrors the toolbar's highlight toggle: colour squares turn grey when off. */
+  isHighlightOn: boolean;
+}
+
+/** Readability report for an article: grade, statistics and issues with fixes. */
+const ReadabilityPanel: FC<Props> = ({ articleId, isHighlightOn }) => {
   const translateText = useTranslator("readabilityModule", "panel");
   const issueText = useTranslator("readabilityModule", "issues");
   const fixText = useTranslator("readabilityModule", "fixes");
-  const isHighlightOn = useWorkspaceStore((state) => state.isHighlightOn);
-  const report = useActiveReadabilityReport();
+  const report = useReadabilityReport(articleId);
 
   const getFix = (example: IssueExample): string => {
     switch (example.kind) {

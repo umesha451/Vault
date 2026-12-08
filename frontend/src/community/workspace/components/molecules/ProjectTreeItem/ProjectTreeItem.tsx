@@ -1,5 +1,6 @@
 import { FC } from "react";
 
+import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import RowMenu from "~community/common/components/molecules/RowMenu/RowMenu";
 import { IconName } from "~community/common/enums/IconName";
@@ -45,9 +46,6 @@ const ProjectTreeItem: FC<Props> = ({
   const treeText = useTranslator("projectModule", "tree");
   const formText = useTranslator("projectModule", "projectNameForm");
   const articleText = useTranslator("articleModule");
-
-  const getArticleTitle = (article: ProjectTreeArticle): string =>
-    article.title.length > 0 ? article.title : articleText(["untitled"]);
 
   return (
     <li className="flex flex-col gap-0.5">
@@ -112,7 +110,10 @@ const ProjectTreeItem: FC<Props> = ({
         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
           {project.articles.map((article) => {
             const isActive = article.id === activeArticleId;
-            const title = getArticleTitle(article);
+            const title = getArticleDisplayTitle(
+              article.title,
+              articleText(["untitled"])
+            );
             return (
               <li
                 key={article.id}

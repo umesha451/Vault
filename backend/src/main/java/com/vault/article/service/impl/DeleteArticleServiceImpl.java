@@ -6,12 +6,11 @@ import com.vault.article.repository.ArticleDao;
 import com.vault.article.service.DeleteArticleService;
 import com.vault.common.exception.EntityNotFoundException;
 import com.vault.common.payload.response.ResponseEntityDto;
+import com.vault.common.service.MessageResolver;
 import com.vault.user.model.User;
 import com.vault.user.service.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +24,7 @@ public class DeleteArticleServiceImpl implements DeleteArticleService {
 
 	private final CurrentUserService currentUserService;
 
-	private final MessageSource messageSource;
+	private final MessageResolver messageResolver;
 
 	@Override
 	@Transactional
@@ -36,12 +35,10 @@ public class DeleteArticleServiceImpl implements DeleteArticleService {
 		Article article = articleDao
 			.findByIdAndIsActiveTrueAndProject_OwnerIdAndProject_IsActiveTrue(id, currentUser.getId())
 			.orElseThrow(() -> new EntityNotFoundException(ArticleMessageConstant.ARTICLE_ERROR_ARTICLE_NOT_FOUND));
-		article.setIsActive(false);
+		article.deactivate();
 		articleDao.save(article);
 
-		String message = messageSource.getMessage(
-				ArticleMessageConstant.ARTICLE_SUCCESS_ARTICLE_DELETED.getMessageKey(), null,
-				LocaleContextHolder.getLocale());
+		String message = messageResolver.resolve(ArticleMessageConstant.ARTICLE_SUCCESS_ARTICLE_DELETED);
 
 		log.info("deleteArticle: execution ended");
 		return new ResponseEntityDto(message, false);
