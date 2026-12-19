@@ -1,7 +1,8 @@
-import { FC, useMemo } from "react";
+import { FC, useEffect, useMemo, useRef, useState } from "react";
 
 import useTranslator from "~community/common/hooks/useTranslator";
-import { InspoGraphNode } from "~community/inspo/types/InspoTypes";
+import { GRAPH_DEFAULT_SIZE } from "~community/inspo/constants/inspoConstants";
+import { GraphSize, InspoGraphNode } from "~community/inspo/types/InspoTypes";
 import {
   HUB_KEY,
   computeGraphLayout
@@ -28,11 +29,38 @@ const InspoGraph: FC<Props> = ({
 }) => {
   const translateText = useTranslator("inspoModule", "panel");
   const typeText = useTranslator("inspoModule", "types");
-  const layout = useMemo(() => computeGraphLayout(nodes), [nodes]);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<GraphSize>(GRAPH_DEFAULT_SIZE);
+  const { width, height } = size;
+  const layout = useMemo(
+    () => computeGraphLayout(nodes, { width, height }),
+    [nodes, width, height]
+  );
+
+  // Lay out in the box's real size, so labels keep apart when the panel is narrow or short.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = {
+        width: Math.round(entry.contentRect.width),
+        height: Math.round(entry.contentRect.height)
+      };
+      if (next.width === 0 || next.height === 0) return;
+      setSize((current) =>
+        current.width === next.width && current.height === next.height
+          ? current
+          : next
+      );
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
   const hub = layout[HUB_KEY];
 
   return (
     <div
+      ref={boxRef}
       role="group"
       aria-label={translateText(["graphLabel"], { title: hubLabel })}
       className="relative mx-2 mt-1.5 min-h-[260px] flex-[1_1_0] max-wide:h-[360px] max-wide:flex-none"

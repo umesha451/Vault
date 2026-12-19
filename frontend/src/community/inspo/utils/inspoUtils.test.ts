@@ -1,3 +1,8 @@
+import {
+  GRAPH_HUB_LABEL_HEIGHT,
+  GRAPH_LABEL_HEIGHT,
+  GRAPH_LABEL_WIDTH
+} from "~community/inspo/constants/inspoConstants";
 import { InspoPiece, InspoPieceType } from "~community/inspo/types/InspoTypes";
 import {
   HUB_KEY,
@@ -107,36 +112,89 @@ describe("buildInsertContent", () => {
 });
 
 describe("computeGraphLayout", () => {
-  const nodes = [1, 2, 3, 4].map((id) => ({
-    id,
-    type: InspoPieceType.LINK,
-    title: `Piece ${id}`,
-    isLinked: id <= 2
-  }));
+  const makeNodes = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: index + 1,
+      type: InspoPieceType.LINK,
+      title: `Piece ${index + 1}`,
+      isLinked: index < 2
+    }));
+  const nodes = makeNodes(4);
+  const box = { width: 300, height: 520 };
 
-  it("centres the hub and keeps every node inside the margins", () => {
-    const layout = computeGraphLayout(nodes);
+  /** Label blocks in px: GRAPH_LABEL_WIDTH x GRAPH_LABEL_HEIGHT (hub: GRAPH_HUB_LABEL_HEIGHT). */
+  const blocks = (
+    layout: Record<string, { x: number; y: number }>,
+    size: { width: number; height: number }
+  ) =>
+    Object.entries(layout).map(([key, position]) => ({
+      key,
+      x: (position.x / 100) * size.width,
+      y: (position.y / 100) * size.height,
+      height: key === HUB_KEY ? GRAPH_HUB_LABEL_HEIGHT : GRAPH_LABEL_HEIGHT
+    }));
 
-    expect(layout[HUB_KEY]).toEqual({ x: 50, y: 50 });
-    Object.values(layout).forEach((position) => {
-      expect(position.x).toBeGreaterThanOrEqual(12 - 0.001);
-      expect(position.x).toBeLessThanOrEqual(88 + 0.001);
-      expect(position.y).toBeGreaterThanOrEqual(12 - 0.001);
-      expect(position.y).toBeLessThanOrEqual(88 + 0.001);
-    });
+  it("centres the hub", () => {
+    expect(computeGraphLayout(nodes, box)[HUB_KEY]).toEqual({ x: 50, y: 50 });
   });
 
   it("is deterministic", () => {
-    expect(computeGraphLayout(nodes)).toEqual(computeGraphLayout(nodes));
+    expect(computeGraphLayout(nodes, box)).toEqual(
+      computeGraphLayout(nodes, box)
+    );
   });
 
   it("places linked pieces nearer the hub than unlinked ones", () => {
-    const layout = computeGraphLayout(nodes);
-    const distance = (key: string) =>
-      Math.hypot(layout[key].x - 50, layout[key].y - 50);
+    const layout = blocks(
+      computeGraphLayout(nodes, { width: 600, height: 600 }),
+      {
+        width: 600,
+        height: 600
+      }
+    );
+    const distance = (key: string) => {
+      const block = layout.find((item) => item.key === key);
+      return block ? Math.hypot(block.x - 300, block.y - 300) : Infinity;
+    };
 
     expect(Math.max(distance("1"), distance("2"))).toBeLessThan(
       Math.min(distance("3"), distance("4"))
     );
   });
+
+  it.each([
+    [2, 280, 360],
+    [4, 280, 360],
+    [6, 300, 520],
+    [8, 300, 640],
+    [12, 340, 760],
+    [8, 640, 360],
+    [12, 900, 420]
+  ])(
+    "keeps %i labels apart and inside a %ix%i px box",
+    (count, width, height) => {
+      const size = { width, height };
+      const layout = blocks(computeGraphLayout(makeNodes(count), size), size);
+
+      layout.forEach((block) => {
+        expect(block.x - GRAPH_LABEL_WIDTH / 2).toBeGreaterThanOrEqual(-0.5);
+        expect(block.x + GRAPH_LABEL_WIDTH / 2).toBeLessThanOrEqual(
+          width + 0.5
+        );
+        expect(block.y - block.height / 2).toBeGreaterThanOrEqual(-0.5);
+        expect(block.y + block.height / 2).toBeLessThanOrEqual(height + 0.5);
+      });
+      layout.forEach((a, i) =>
+        layout.slice(i + 1).forEach((b) => {
+          const overlaps =
+            Math.abs(a.x - b.x) < GRAPH_LABEL_WIDTH - 0.5 &&
+            Math.abs(a.y - b.y) < (a.height + b.height) / 2 - 0.5;
+          expect({ pair: [a.key, b.key], overlaps }).toEqual({
+            pair: [a.key, b.key],
+            overlaps: false
+          });
+        })
+      );
+    }
+  );
 });

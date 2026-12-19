@@ -71,6 +71,9 @@ access the code alone can't provide (hosting, backups).
 
 ### FR-9 Inspo graph (P0) ✅
 - [x] Article hub, neutral piece nodes, selected node ringed, click opens the piece as a tab
+- [x] Node labels never overlap and stay inside the panel: laid out in the measured box size with
+      label-sized collision (116 × 60 px blocks) — `inspoUtils.test.ts` (2–12 pieces, narrow and wide
+      boxes), real-browser check at 390–1440 px, `design/graph-labels-1280.png`, `design/graph-labels-390.png`
 
 ### FR-10 Comments on text (P0) ✅
 - [x] Bubble with reply count beside the paragraph; thread below it; reply, resolve, Undo

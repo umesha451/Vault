@@ -97,6 +97,12 @@ export interface GetLinkPreviewResponse {
   results: LinkPreview[];
 }
 
+/** The graph box's measured size in px. */
+export interface GraphSize {
+  width: number;
+  height: number;
+}
+
 /** A node's place in the graph box, in percent. */
 export interface GraphPosition {
   x: number;
