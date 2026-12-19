@@ -32,6 +32,11 @@ Architecture:
 Hard rules (summary): one endpoint = one service = one response DTO; one repository method per operation; no
 try/catch; no new util classes; frontend never writes `undefined`, no `??`/`||` fallbacks, no DOM query selectors.
 
+## Definition of done
+`docs/ACCEPTANCE.md` lists every PRD requirement with acceptance criteria. A task, phase or requirement is
+complete only when all of its criteria are ticked there, each with the test or check that proves it. Update
+that file in the same commit as the work. Never report v1 (or a requirement) as done while a box is unticked.
+
 ## Git
 - Commits are attributed to the repository owner only: never add `Co-Authored-By`, `Claude-Session`,
   "Generated with Claude" or any other AI/assistant attribution to commit messages or PR descriptions.

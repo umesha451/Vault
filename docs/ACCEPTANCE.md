@@ -1,0 +1,126 @@
+# Vault v1 — acceptance criteria
+
+Source: *Vault — Product Requirements Document* (19 Dec 2026). A requirement is **done only when every
+criterion under it is ticked**, and each tick names the automated test or manual check that proves it.
+Do not mark a task complete, close a phase or claim v1 is finished while any box below is unticked.
+
+Status key: ✅ met (evidence given) · 🟡 partly met · ⬜ not started · 🔒 needs an owner decision or
+access the code alone can't provide (hosting, backups).
+
+## Functional requirements
+
+### FR-1 Projects (P0) ✅
+- [x] Create a project from the left sidebar — `ProjectControllerIntegrationTest`, `WorkspaceShell.test`
+- [x] Rename a project (⋯ menu) — `ProjectControllerIntegrationTest`
+- [x] Delete a project (⋯ menu, confirm dialog) — `ProjectControllerIntegrationTest`
+- [x] Project tree expands to list its articles — `ProjectTree` tests
+
+### FR-2 Rich-text editor on a 680 px column (P0) 🟡
+- [x] Headings, bold, italic, lists and quotes via keyboard and Markdown shortcuts (TipTap StarterKit)
+- [x] Reading column max 680 px, Charter 18 px, line-height 1.8
+- [ ] Formatting is reachable without knowing shortcuts: a selection toolbar with heading, bold, italic,
+      link, bulleted list, numbered list and quote buttons, each with an `aria-label`
+- [ ] Add, edit and remove a link on selected text (toolbar button + Ctrl+K); links open safely
+      (`rel="noopener noreferrer"`)
+
+### FR-3 Autosave (P0) ✅
+- [x] Saves 1 s after the last keystroke (≤ 2 s) — `useArticleAutosave` tests
+- [x] Status shows "Saving…" then "Saved · <time>" with `role="status"` — `ArticleEditor` tests
+
+### FR-4 Editor tabs (P0) ✅
+- [x] Open, switch, close (Ctrl+W), new (Ctrl+T, Alt+T) — `workspaceStore` + `WorkspaceShell` tests
+- [x] Ctrl+Shift+T reopens the last closed tab at its original index — `workspaceStore` tests
+- [x] Undo toast on close — `useCloseTab` tests
+
+### FR-5 Add Inspo (P0) 🟡
+- [x] Link, YouTube URL, excerpt and image (PNG/JPG/WebP, max 10 MB, checked on client and server)
+- [ ] Adding a link or article URL fetches the public page title and site name on the server
+- [ ] The fetch has a short timeout (≤ 5 s) and a response-size cap; on failure the URL becomes the title
+- [ ] Only http/https URLs to public hosts are fetched (no localhost / private-network addresses)
+- [ ] Only the page title and source are read; article text is never sent anywhere
+
+### FR-6 Readability analysis (P0) ✅
+- [x] Debounced analysis on every change: grade, words, sentences, paragraphs, reading time — engine tests
+
+### FR-7 Issue highlights with fixes (P0) ✅
+- [x] Very hard, hard, simpler word, adverb/weakener, passive voice, each with a fix — engine tests
+
+### FR-8 Side panel (P0) ✅
+- [x] Icon tabs Readability (default), Inspo, Comments; one toolbar toggle (Ctrl+Alt+B) with Undo toast
+
+### FR-9 Inspo graph (P0) ✅
+- [x] Article hub, neutral piece nodes, selected node ringed, click opens the piece as a tab
+
+### FR-10 Comments on text (P0) ✅
+- [x] Bubble with reply count beside the paragraph; thread below it; reply, resolve, Undo
+
+### FR-11 Comments view (P0) ✅
+- [x] Lists open text and Inspo comments with "Show in article" / "Open piece"
+
+### FR-12 Comments on Inspo pieces (P1) ✅
+
+### FR-13 Grade and save status always in the tab bar (P0) ✅
+
+### FR-14 Highlight-colour and comments toggles (P1) 🟡
+- [x] Highlight toggle turns article highlights off; comments toggle hides bubbles and threads
+- [ ] Highlight toggle also turns the report's colour squares off (labels stay) — component test
+
+### FR-15 Focus mode (P1) ✅
+
+### FR-16 Insert into article (P1) ✅
+
+### FR-17 Collapsible left sidebar (P1) ✅
+
+### FR-18 Sign up / sign in (P0) ⬜
+- [ ] Sign-up page: name, email, password (min 8 chars); accepted only if the email is on the beta
+      allow-list, otherwise a clear error
+- [ ] Sign-in page; wrong email or password gives one generic error
+- [ ] Passwords hashed with bcrypt; never returned by the API
+- [ ] Every API call except sign-up/sign-in requires a session; unauthenticated calls get 401 and the app
+      shows the sign-in page
+- [ ] Each user sees and changes only their own projects, articles, Inspo, comments and images — a test
+      where user B gets 404 on each of user A's resources
+- [ ] Sign out from the user menu
+- [ ] Session cookie is HttpOnly, SameSite, Secure in production; CSRF protection on state-changing calls
+
+### FR-19 Font option per article (P2) ⬜
+- [ ] Serif / sans toggle per article, saved with the article and restored on reload
+
+### FR-20 Markdown export (P1) ⬜
+- [ ] Export one article as a `.md` file (title as `#` heading, headings, bold, italic, links, lists,
+      quotes converted)
+- [ ] Export a whole project as a `.zip` of `.md` files (one per article)
+- [ ] Only the owner can export — ownership test
+
+### FR-21 Bookmarklet (P1) ⬜
+- [ ] A page in Vault shows a draggable bookmarklet link with instructions
+- [ ] Clicking it on any page saves title, URL and selected text (as excerpt) to the last-used project
+- [ ] A confirmation toast offers Undo and Change project
+- [ ] Works only for a signed-in user; does nothing harmful on pages with odd titles/selections
+
+### FR-22 Move an Inspo piece (P1) ⬜
+- [ ] Piece tab offers "Move to project"; the piece, its comments and its graph links follow the move
+      (links to articles of the old project are removed)
+- [ ] Only to a project the user owns — ownership test
+
+## Non-functional requirements
+
+| Area | Criterion | Status |
+| --- | --- | --- |
+| Performance | Readability results ≤ 300 ms after a pause for a 3,000-word article — benchmark test | ⬜ |
+| Performance | Workspace loads in < 2 s; typing latency < 50 ms — Playwright timing check | ⬜ |
+| Reliability | Unsaved text is kept in a local draft cache and restored on reload after a crash or lost connection | ⬜ |
+| Security | Passwords bcrypt-hashed; every call checks ownership; uploads type- and size-checked | 🟡 (uploads ✅, rest with FR-18) |
+| Security | HTTPS only in production | 🔒 hosting |
+| Privacy | Article text never sent to third parties; previews fetch only title and source | 🟡 (with FR-5) |
+| Privacy | Work exportable any time (FR-20); a user's data can be deleted on request | ⬜ |
+| Accessibility | WCAG 2.x AA: axe-core zero violations on every view, keyboard access, 2 px focus ring | ✅ (re-run at the end) |
+| Browsers | Latest two Chrome, Edge, Firefox, Safari — Playwright run on Chromium, Firefox and WebKit | ⬜ |
+| Responsive | Usable at 360 px wide (no horizontal scroll, all actions reachable); panels stack < 900 px | 🟡 (stacking ✅, 360 px unchecked) |
+| Data | Deleting a project removes its articles, Inspo, comments and uploaded files | ⬜ (today it only hides the project) |
+| Data | Daily database backups | 🔒 hosting |
+
+## Owner decisions still open (from the PRD)
+- Hosting platform (Render, Railway or Fly.io) — blocks HTTPS and backups.
+- Beta access: invite links, allow-list, or both — the build uses an **email allow-list** until decided.
+- Readability formula (ARI default) — decided after the 20-article Hemingway comparison (a process step).
