@@ -2,6 +2,8 @@ import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 
 const config = [
+  // Node scripts run against a live app, not part of the bundle.
+  { ignores: ["e2e/**"] },
   ...nextCoreWebVitals,
   ...nextTypescript,
   {

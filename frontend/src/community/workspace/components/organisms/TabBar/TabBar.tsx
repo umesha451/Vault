@@ -1,4 +1,4 @@
-import { FC, KeyboardEvent, useRef } from "react";
+import { FC, KeyboardEvent, useEffect, useRef } from "react";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
@@ -21,6 +21,16 @@ const TabBar: FC = () => {
   const closeTab = useCloseTab();
   const { createNewArticle } = useNewArticle();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // On narrow screens the strip scrolls; keep the active tab in view.
+  useEffect(() => {
+    const activeIndex = tabs.findIndex(
+      (tab) => getTabKey(tab) === activeTabKey
+    );
+    const element = tabRefs.current[activeIndex];
+    if (element)
+      element.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tabs, activeTabKey]);
 
   const focusTab = (index: number): void => {
     const tab = tabs[index];

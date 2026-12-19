@@ -15,7 +15,7 @@ const ReadabilityGrade: FC<Props> = ({ articleId }) => {
   if (!report || report.grade === null) return null;
 
   return (
-    <span className="mr-2.5 mb-3.5 flex items-center gap-1.5 text-caption whitespace-nowrap">
+    <span className="mr-2.5 flex items-center gap-1.5 text-caption whitespace-nowrap">
       <span aria-hidden="true" className="text-text-faint">
         ·
       </span>

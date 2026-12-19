@@ -47,7 +47,7 @@ const SaveStatus: FC<Props> = ({ articleId }) => {
   return (
     <span
       role="status"
-      className="mr-2.5 mb-3.5 flex items-center gap-1.5 text-caption whitespace-nowrap text-text-faint"
+      className="mr-2.5 flex items-center gap-1.5 text-caption whitespace-nowrap text-text-faint"
     >
       {isSaving && translateText(["saving"])}
       {status === SaveStatusEnum.ERROR && (

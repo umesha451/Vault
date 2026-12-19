@@ -81,16 +81,20 @@ const EditorPane: FC = () => {
       aria-label={translateText(["label"])}
       className="flex min-w-0 flex-[1_1_0] flex-col max-wide:basis-full"
     >
-      <div className="flex h-[46px] items-end gap-0.5 border-b border-border bg-panel px-2">
-        <TabBar />
-        <div className="flex-1" />
-        {activeTab && isArticleTab && (
-          <>
-            <SaveStatus articleId={activeTab.id} />
-            <ReadabilityGrade articleId={activeTab.id} />
-          </>
-        )}
-        <div className="mb-1.5 flex items-center gap-0.5">
+      {/* Tabs sit on the bottom line. When the pane is too narrow for tabs and tools
+          side by side (phones, or 900-1100 px with both sidebars), the tools wrap onto
+          a line above (flex-wrap-reverse) instead of squeezing the tabs away. */}
+      <div className="flex min-h-[46px] flex-wrap-reverse items-start justify-end gap-x-0.5 border-b border-border bg-panel px-2">
+        <div className="flex min-w-0 flex-[1_1_220px] items-end self-end">
+          <TabBar />
+        </div>
+        <div className="flex flex-none items-center gap-0.5 py-1.5">
+          {activeTab && isArticleTab && (
+            <>
+              <SaveStatus articleId={activeTab.id} />
+              <ReadabilityGrade articleId={activeTab.id} />
+            </>
+          )}
           <IconButton
             label={translateText([
               isHighlightOn ? "highlightsOn" : "highlightsOff"

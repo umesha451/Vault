@@ -16,7 +16,8 @@ access the code alone can't provide (hosting, backups).
 - [x] Project tree expands to list its articles — `ProjectTree` tests
 
 ### FR-2 Rich-text editor on a 680 px column (P0) 🟡
-- [x] Headings, bold, italic, lists and quotes via keyboard and Markdown shortcuts (TipTap StarterKit)
+- [x] Headings, bold, italic, lists and quotes via keyboard and Markdown shortcuts (TipTap StarterKit);
+      list markers restored (Tailwind preflight had removed them) — `design/responsive-360-article.png`
 - [x] Reading column max 680 px, Charter 18 px, line-height 1.8
 - [ ] Formatting is reachable without knowing shortcuts: a selection toolbar with heading, bold, italic,
       link, bulleted list, numbered list and quote buttons, each with an `aria-label`
@@ -121,9 +122,9 @@ access the code alone can't provide (hosting, backups).
 | Security | HTTPS only in production | 🔒 hosting |
 | Privacy | Article text never sent to third parties; previews fetch only title and source | 🟡 (with FR-5) |
 | Privacy | Work exportable any time (FR-20); a user's data can be deleted on request | ⬜ |
-| Accessibility | WCAG 2.x AA: axe-core zero violations on every view, keyboard access, 2 px focus ring | ✅ (re-run at the end) |
+| Accessibility | WCAG 2.x AA: axe-core zero violations on every view, keyboard access, 2 px focus ring | ✅ axe (WCAG 2.1 AA) zero violations in `responsive-sweep.js`, incl. the new sign-in/sign-up pages (re-run at the end) |
 | Browsers | Latest two Chrome, Edge, Firefox, Safari — Playwright run on Chromium, Firefox and WebKit | ⬜ |
-| Responsive | Usable at 360 px wide (no horizontal scroll, all actions reachable); panels stack < 900 px | 🟡 (stacking ✅, 360 px unchecked) |
+| Responsive | Usable at 360 px wide (no horizontal scroll, all actions reachable); panels stack < 900 px | ✅ `frontend/e2e/responsive-sweep.js` at 360/390/768/899/901/1280/1440 px over sign-in, sign-up, article + readability, Inspo graph, Add to Inspo, piece tab, comments, thread, focus mode, collapsed nav: no overflow or clipped content; screenshots `design/responsive-*.png` |
 | Data | Deleting a project removes its articles, Inspo, comments and uploaded files | ⬜ (today it only hides the project) |
 | Data | Daily database backups | 🔒 hosting |
 

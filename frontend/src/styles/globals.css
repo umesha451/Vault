@@ -171,6 +171,19 @@ button:disabled {
   padding-left: 26px;
 }
 
+/* Tailwind's preflight removes list markers; articles need them. */
+.article-body ul {
+  list-style-type: disc;
+}
+
+.article-body ol {
+  list-style-type: decimal;
+}
+
+.article-body li > p {
+  margin-bottom: 6px;
+}
+
 .article-body a {
   color: var(--color-accent);
 }

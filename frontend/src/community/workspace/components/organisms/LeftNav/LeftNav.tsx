@@ -61,7 +61,7 @@ const LeftNav: FC = () => {
     return (
       <nav
         aria-label={translateText(["label"])}
-        className="flex flex-[0_0_52px] flex-col items-center gap-2 border-r border-border bg-nav py-3.5 max-wide:basis-full max-wide:flex-row max-wide:px-3"
+        className="flex min-w-0 flex-[0_0_52px] flex-col items-center gap-2 border-r border-border bg-nav py-3.5 max-wide:basis-full max-wide:flex-row max-wide:px-3"
       >
         <IconButton label={translateText(["expand"])} onClick={toggleNav}>
           <Icon name={IconName.SIDEBAR_LEFT} size={17} />
@@ -85,7 +85,7 @@ const LeftNav: FC = () => {
   return (
     <nav
       aria-label={translateText(["label"])}
-      className="flex min-h-0 flex-[0_0_240px] flex-col gap-[18px] border-r border-border bg-nav px-2.5 py-3.5 max-wide:basis-full"
+      className="flex min-h-0 min-w-0 flex-[0_0_240px] flex-col gap-[18px] border-r border-border bg-nav px-2.5 py-3.5 max-wide:basis-full"
     >
       <div className="flex items-center gap-2.5 pr-1 pl-1.5">
         <div
