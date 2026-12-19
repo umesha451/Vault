@@ -1,11 +1,18 @@
 @import "tailwindcss";
 
+/* The bundled Charter files store hhea descent as +236 instead of -236, so browsers place
+   the text box 0.24em too high and only 0.74em tall: highlight backgrounds, the caret and
+   the selection sat above the letters. These overrides give a 1.1em box centred on the
+   glyphs (descenders at -0.236em, ascenders near 0.75em). Line height is unaffected. */
 @font-face {
   font-family: Charter;
   src: url("/fonts/charter_regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  ascent-override: 85%;
+  descent-override: 25%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -14,6 +21,9 @@
   font-weight: 400;
   font-style: italic;
   font-display: swap;
+  ascent-override: 85%;
+  descent-override: 25%;
+  line-gap-override: 0%;
 }
 
 @font-face {
@@ -22,6 +32,9 @@
   font-weight: 600 700;
   font-style: normal;
   font-display: swap;
+  ascent-override: 85%;
+  descent-override: 25%;
+  line-gap-override: 0%;
 }
 
 /* Vault design tokens (VAULT_HANDOFF.md). Components use these, never literals. */
@@ -199,22 +212,18 @@ button:disabled {
 /* Readability highlights (ReadabilityHighlights extension). */
 .article-body .hl-red {
   background: var(--color-highlight-red);
-  border-radius: 3px;
 }
 
 .article-body .hl-yellow {
   background: var(--color-highlight-yellow);
-  border-radius: 3px;
 }
 
 .article-body .hl-purple {
   background: var(--color-highlight-purple);
-  border-radius: 3px;
 }
 
 .article-body .hl-blue {
   background: var(--color-highlight-blue);
-  border-radius: 3px;
 }
 
 .article-body .hl-passive {

@@ -45,6 +45,8 @@ access the code alone can't provide (hosting, backups).
 
 ### FR-7 Issue highlights with fixes (P0) ✅
 - [x] Very hard, hard, simpler word, adverb/weakener, passive voice, each with a fix — engine tests
+- [x] Highlights sit on the text: boxes centred on the glyphs, no notches between adjacent segments
+      (fixed a broken descent metric in the bundled Charter files) — `design/highlights-placement.png`
 
 ### FR-8 Side panel (P0) ✅
 - [x] Icon tabs Readability (default), Inspo, Comments; one toolbar toggle (Ctrl+Alt+B) with Undo toast
