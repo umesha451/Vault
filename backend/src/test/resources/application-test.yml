@@ -7,3 +7,9 @@ spring:
 vault:
   storage-local-dir: target/test-uploads
   beta-allowed-emails: me@vault.local,new@vault.local,second@vault.local,e2e@vault.local
+  link-preview:
+    timeout: 2s
+    max-bytes: 524288
+    max-redirects: 3
+    # Tests fetch from a local server; production keeps private hosts blocked.
+    allow-private-hosts: true

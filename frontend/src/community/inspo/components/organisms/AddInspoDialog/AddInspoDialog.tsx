@@ -1,4 +1,11 @@
-import { ChangeEvent, FC, SyntheticEvent, useEffect, useRef } from "react";
+import {
+  ChangeEvent,
+  FC,
+  SyntheticEvent,
+  useEffect,
+  useRef,
+  useState
+} from "react";
 
 import { useFormik } from "formik";
 
@@ -8,7 +15,8 @@ import useToast from "~community/common/hooks/useToast";
 import useTranslator from "~community/common/hooks/useTranslator";
 import {
   useCreateInspoLink,
-  useCreateInspoPiece
+  useCreateInspoPiece,
+  useGetLinkPreview
 } from "~community/inspo/api/InspoApi";
 import {
   ADD_INSPO_INITIAL_VALUES,
@@ -19,7 +27,10 @@ import {
   AddInspoFormData,
   InspoPieceType
 } from "~community/inspo/types/InspoTypes";
-import { addInspoValidation } from "~community/inspo/utils/validations";
+import {
+  addInspoValidation,
+  isHttpUrl
+} from "~community/inspo/utils/validations";
 
 interface Props {
   isOpen: boolean;
@@ -44,6 +55,11 @@ const AddInspoDialog: FC<Props> = ({
   const showErrorToast = useApiErrorToast();
   const { setToastMessage } = useToast();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  /** The link whose title the server is reading; null when there is none to read. */
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  /** The link whose preview was already put into the form, so it fills it only once. */
+  const appliedPreviewUrl = useRef<string | null>(null);
+  const linkPreview = useGetLinkPreview(previewUrl);
 
   const createLink = useCreateInspoLink(() => {
     setToastMessage({
@@ -68,11 +84,25 @@ const AddInspoDialog: FC<Props> = ({
         type: values.type,
         title: values.title.trim(),
         sourceUrl: values.sourceUrl.trim(),
+        siteName: values.siteName.trim(),
         excerpt: values.excerpt.trim(),
         file: values.type === InspoPieceType.IMAGE ? values.file : null
       });
     }
   });
+
+  const { setFieldValue } = formik;
+  const preview = linkPreview.data;
+  const isTitleEmpty = formik.values.title.trim() === "";
+
+  // Fill the title and site name once the server has read the page; a title the user typed stays.
+  useEffect(() => {
+    if (!preview || !previewUrl || appliedPreviewUrl.current === previewUrl)
+      return;
+    appliedPreviewUrl.current = previewUrl;
+    void setFieldValue("siteName", preview.siteName);
+    if (isTitleEmpty) void setFieldValue("title", preview.title);
+  }, [preview, previewUrl, isTitleEmpty, setFieldValue]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -83,12 +113,28 @@ const AddInspoDialog: FC<Props> = ({
 
   function handleClose(): void {
     formik.resetForm();
+    setPreviewUrl(null);
+    appliedPreviewUrl.current = null;
     onClose();
   }
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>): void => {
     event.preventDefault();
     handleClose();
+  };
+
+  const handleUrlChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    formik.handleChange(event);
+    // The site name belonged to the old link.
+    void setFieldValue("siteName", "");
+    setPreviewUrl(null);
+    appliedPreviewUrl.current = null;
+  };
+
+  /** Leaving the link field reads the page's title, unless the user already wrote one. */
+  const handleUrlBlur = (): void => {
+    const url = formik.values.sourceUrl.trim();
+    if (isTitleEmpty && isHttpUrl(url)) setPreviewUrl(url);
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -121,7 +167,11 @@ const AddInspoDialog: FC<Props> = ({
       ? { "aria-describedby": `add-inspo-${field}-error`, "aria-invalid": true }
       : {};
 
-  const { type } = formik.values;
+  const { type, sourceUrl } = formik.values;
+  const isFetchingTitle = Boolean(previewUrl) && linkPreview.isFetching;
+  const isPreviewFallback = Boolean(
+    previewUrl && preview && preview.isFallback
+  );
   const sourceUrlLabelKey =
     type === InspoPieceType.VIDEO
       ? "videoUrlLabel"
@@ -181,12 +231,24 @@ const AddInspoDialog: FC<Props> = ({
             type="text"
             autoFocus
             autoComplete="off"
+            placeholder={
+              isHttpUrl(sourceUrl) ? translateText(["titleFromLink"]) : ""
+            }
             value={formik.values.title}
             onChange={formik.handleChange}
             className={FIELD_CLASS}
             {...describedBy("title")}
           />
           {renderError("title")}
+          <p
+            role="status"
+            className="m-0 min-h-0 text-caption text-text-faint empty:hidden"
+          >
+            {isFetchingTitle && translateText(["fetchingTitle"])}
+            {!isFetchingTitle &&
+              isPreviewFallback &&
+              translateText(["titleFallback"])}
+          </p>
 
           {type === InspoPieceType.ARTICLE && (
             <>
@@ -246,8 +308,9 @@ const AddInspoDialog: FC<Props> = ({
             inputMode="url"
             autoComplete="off"
             placeholder="https://"
-            value={formik.values.sourceUrl}
-            onChange={formik.handleChange}
+            value={sourceUrl}
+            onChange={handleUrlChange}
+            onBlur={handleUrlBlur}
             className={FIELD_CLASS}
             {...describedBy("sourceUrl")}
           />

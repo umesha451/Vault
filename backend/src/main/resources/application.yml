@@ -39,3 +39,8 @@ vault:
   storage-local-dir: ${VAULT_STORAGE_DIR:./data/uploads}
   cors-allowed-origins:
     - ${VAULT_FRONTEND_ORIGIN:http://localhost:3000}
+  link-preview:
+    timeout: 5s
+    max-bytes: 524288
+    max-redirects: 3
+    allow-private-hosts: false

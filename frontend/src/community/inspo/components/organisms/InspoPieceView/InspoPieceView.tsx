@@ -82,7 +82,10 @@ const InspoPieceView: FC<Props> = ({
   if (!piece)
     return <LoadingState className="mx-auto max-w-[680px] px-8 pt-10" />;
 
-  const host = piece.sourceUrl && getSourceHost(piece.sourceUrl);
+  // Pieces added before link previews have no site name: show the link's host.
+  const source = piece.siteName
+    ? piece.siteName
+    : piece.sourceUrl && getSourceHost(piece.sourceUrl);
   const videoId =
     piece.type === InspoPieceType.VIDEO &&
     piece.sourceUrl &&
@@ -96,7 +99,7 @@ const InspoPieceView: FC<Props> = ({
         </span>
         <span className="flex-1">
           {translateText(["fromInspo"])}
-          {host && ` · ${host}`}
+          {source && ` · ${source}`}
         </span>
         <RowMenu
           label={translateText(["moreActions"], { title: piece.title })}

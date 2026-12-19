@@ -4,6 +4,8 @@ import com.vault.common.exception.EntityNotFoundException;
 import com.vault.common.exception.ValidationException;
 import com.vault.common.payload.response.ResponseEntityDto;
 import com.vault.common.storage.FileStorage;
+import com.vault.inspo.client.LinkPreview;
+import com.vault.inspo.client.LinkPreviewClient;
 import com.vault.inspo.constant.InspoMessageConstant;
 import com.vault.inspo.mapper.InspoMapper;
 import com.vault.inspo.model.InspoPiece;
@@ -44,6 +46,8 @@ public class CreateInspoPieceServiceImpl implements CreateInspoPieceService {
 
 	private final CurrentUserService currentUserService;
 
+	private final LinkPreviewClient linkPreviewClient;
+
 	@Override
 	@Transactional
 	public ResponseEntityDto createInspoPiece(CreateInspoPieceRequestDto requestDto) throws IOException {
@@ -56,16 +60,33 @@ public class CreateInspoPieceServiceImpl implements CreateInspoPieceService {
 		MultipartFile file = requestDto.getFile();
 		boolean hasFile = file != null && !file.isEmpty();
 		validatePiece(requestDto.getType(), requestDto.getSourceUrl(), requestDto.getExcerpt(), file, hasFile);
+
+		// A link without a title gets the page's own title (or the URL when it cannot be
+		// read).
+		String title = requestDto.getTitle();
+		String siteName = requestDto.getSiteName();
+		if (isBlank(title)) {
+			if (isBlank(requestDto.getSourceUrl())) {
+				throw new ValidationException(InspoMessageConstant.INSPO_ERROR_TITLE_REQUIRED);
+			}
+			LinkPreview preview = linkPreviewClient.fetch(requestDto.getSourceUrl().strip());
+			title = preview.title();
+			siteName = isBlank(siteName) ? preview.siteName() : siteName;
+		}
 		String fileKey = hasFile ? fileStorage.store(file.getInputStream(), IMAGE_EXTENSIONS.get(file.getContentType()))
 				: null;
 
-		InspoPiece piece = InspoPiece.create(project, requestDto.getType(), requestDto.getTitle(),
-				requestDto.getSourceUrl(), requestDto.getExcerpt(), fileKey);
+		InspoPiece piece = InspoPiece.create(project, requestDto.getType(), title, requestDto.getSourceUrl(), siteName,
+				requestDto.getExcerpt(), fileKey);
 		InspoPiece savedPiece = inspoPieceDao.save(piece);
 		CreateInspoPieceResponseDto response = inspoMapper.inspoPieceToCreateInspoPieceResponseDto(savedPiece);
 
 		log.info("createInspoPiece: execution ended");
 		return new ResponseEntityDto(false, response);
+	}
+
+	private static boolean isBlank(String value) {
+		return value == null || value.isBlank();
 	}
 
 	private void validatePiece(InspoPieceType type, String sourceUrl, String excerpt, MultipartFile file,

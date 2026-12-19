@@ -19,10 +19,12 @@ import {
   CreateInspoPieceResponse,
   CreatedInspoPiece,
   GetInspoPieceResponse,
+  GetLinkPreviewResponse,
   InspoGraph,
   InspoGraphParams,
   InspoGraphResponse,
-  InspoPiece
+  InspoPiece,
+  LinkPreview
 } from "~community/inspo/types/InspoTypes";
 
 const getInspoGraph = async ({
@@ -63,6 +65,28 @@ export const useGetInspoPiece = (id: number): UseQueryResult<InspoPiece> =>
     retry: false
   });
 
+const getLinkPreview = async (url: string): Promise<LinkPreview> => {
+  const response = await authFetch.get<GetLinkPreviewResponse>(
+    inspoEndpoints.GET_LINK_PREVIEW,
+    { params: { url } }
+  );
+  return response.data.results[0];
+};
+
+/** The server reads the page's title and site name. A null URL skips the request. */
+export const useGetLinkPreview = (
+  url: string | null
+): UseQueryResult<LinkPreview> =>
+  useQuery({
+    queryKey: url
+      ? inspoQueryKeys.LINK_PREVIEW(url)
+      : inspoQueryKeys.LINK_PREVIEWS,
+    queryFn: url ? () => getLinkPreview(url) : skipToken,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    retry: false
+  });
+
 /** Absolute URL of an image piece's file, for an <img src>. */
 export const getInspoPieceImageUrl = (id: number): string =>
   authFetch.getUri({ url: inspoEndpoints.GET_INSPO_PIECE_IMAGE(id) });
@@ -75,6 +99,7 @@ const createInspoPiece = async (
   formData.append("type", payload.type);
   formData.append("title", payload.title);
   formData.append("sourceUrl", payload.sourceUrl);
+  formData.append("siteName", payload.siteName);
   formData.append("excerpt", payload.excerpt);
   if (payload.file) formData.append("file", payload.file);
 

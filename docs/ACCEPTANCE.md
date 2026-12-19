@@ -33,12 +33,23 @@ access the code alone can't provide (hosting, backups).
 - [x] Ctrl+Shift+T reopens the last closed tab at its original index — `workspaceStore` tests
 - [x] Undo toast on close — `useCloseTab` tests
 
-### FR-5 Add Inspo (P0) 🟡
+### FR-5 Add Inspo (P0) ✅
 - [x] Link, YouTube URL, excerpt and image (PNG/JPG/WebP, max 10 MB, checked on client and server)
-- [ ] Adding a link or article URL fetches the public page title and site name on the server
-- [ ] The fetch has a short timeout (≤ 5 s) and a response-size cap; on failure the URL becomes the title
-- [ ] Only http/https URLs to public hosts are fetched (no localhost / private-network addresses)
-- [ ] Only the page title and source are read; article text is never sent anywhere
+- [x] Adding a link or article URL fetches the public page title and site name on the server
+      (og:title → twitter:title → `<title>`; og:site_name, else the host). Leaving the link field in
+      Add to Inspo fills an editable title; a typed title is kept. A piece added with no title gets one
+      from the page. — `HttpLinkPreviewClientTest`, `LinkPreviewIntegrationTest`, `AddInspoDialog.test.tsx`,
+      `design/fr5-link-preview.png`, `design/fr5-piece-site-name.png`
+- [x] The fetch has a short timeout (≤ 5 s) and a response-size cap; on failure the URL becomes the title
+      — `vault.link-preview` (5 s, 512 KB, 3 redirects); tests for the timeout, byte cap, 404, non-HTML,
+      closed port and redirect loop
+- [x] Only http/https URLs to public hosts are fetched (no localhost / private-network addresses)
+      — `PublicAddressPolicyTest` (28 cases), every redirect hop re-checked, private host refused with zero
+      requests sent. Known limit: DNS rebinding between the check and the connect (documented in
+      `HttpLinkPreviewClient`)
+- [x] Only the page title and source are read; article text is never sent anywhere — the request is a
+      plain GET of the URL with a generic `VaultLinkPreview/1.0` user agent, no cookies or body; only the
+      title and site name are kept
 
 ### FR-6 Readability analysis (P0) ✅
 - [x] Debounced analysis on every change: grade, words, sentences, paragraphs, reading time — engine tests
@@ -122,7 +133,7 @@ access the code alone can't provide (hosting, backups).
 | Reliability | Unsaved text is kept in a local draft cache and restored on reload after a crash or lost connection | ⬜ |
 | Security | Passwords bcrypt-hashed; every call checks ownership; uploads type- and size-checked | ✅ `AuthControllerIntegrationTest`, `OwnershipIntegrationTest`, `InspoControllerIntegrationTest` |
 | Security | HTTPS only in production | 🔒 hosting |
-| Privacy | Article text never sent to third parties; previews fetch only title and source | 🟡 (with FR-5) |
+| Privacy | Article text never sent to third parties; previews fetch only title and source | ✅ FR-5 (plain GET of the link, nothing else sent) |
 | Privacy | Work exportable any time (FR-20); a user's data can be deleted on request | ⬜ |
 | Accessibility | WCAG 2.x AA: axe-core zero violations on every view, keyboard access, 2 px focus ring | ✅ axe (WCAG 2.1 AA) zero violations in `responsive-sweep.js`, incl. the new sign-in/sign-up pages (re-run at the end) |
 | Browsers | Latest two Chrome, Edge, Firefox, Safari — Playwright run on Chromium, Firefox and WebKit | ⬜ |

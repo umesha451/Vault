@@ -16,4 +16,6 @@ public class CreateInspoPieceResponseDto {
 
 	private String title;
 
+	private String siteName;
+
 }

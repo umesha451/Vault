@@ -29,7 +29,8 @@ class CommentTest {
 	@Test
 	@DisplayName("onPiece targets the piece without a quote")
 	void onPiece() {
-		InspoPiece piece = InspoPiece.create(project, InspoPieceType.LINK, "Site", "https://example.com", null, null);
+		InspoPiece piece = InspoPiece.create(project, InspoPieceType.LINK, "Site", "https://example.com", null, null,
+				null);
 		Comment comment = Comment.onPiece(1L, piece, "Useful");
 
 		assertThat(comment.getTarget()).isEqualTo(CommentTarget.PIECE);

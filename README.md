@@ -92,6 +92,7 @@ On macOS, Cmd stands in for Ctrl and Option for Alt.
 | GET | `/v1/inspo/pieces/{id}/image` | Piece image |
 | GET | `/v1/inspo/graph?projectId&articleId` | Graph around an article |
 | POST | `/v1/inspo/links` | Link a piece to an article |
+| GET | `/v1/inspo/link-preview?url` | Title and site name of a public page (5 s timeout, private hosts refused) |
 | GET, POST | `/v1/comments` | Open comments of a project, create comment |
 | GET | `/v1/comments/{id}` | Thread |
 | POST | `/v1/comments/{id}/replies` | Reply |

@@ -33,6 +33,8 @@ export interface InspoPiece {
   type: InspoPieceType;
   title: string;
   sourceUrl: string | null;
+  /** Site name read from the link when the piece was added; null for older pieces. */
+  siteName: string | null;
   excerpt: string | null;
   hasImage: boolean;
   createdAt: string;
@@ -47,6 +49,7 @@ export interface CreateInspoPiecePayload {
   type: InspoPieceType;
   title: string;
   sourceUrl: string;
+  siteName: string;
   excerpt: string;
   file: File | null;
 }
@@ -75,8 +78,23 @@ export interface AddInspoFormData {
   type: InspoPieceType;
   title: string;
   sourceUrl: string;
+  /** Filled from the link preview; sent with the piece. */
+  siteName: string;
   excerpt: string;
   file: File | null;
+}
+
+/** Title and site name the server read from a public page. */
+export interface LinkPreview {
+  url: string;
+  title: string;
+  siteName: string;
+  /** True when the page could not be read: the title is the URL itself. */
+  isFallback: boolean;
+}
+
+export interface GetLinkPreviewResponse {
+  results: LinkPreview[];
 }
 
 /** A node's place in the graph box, in percent. */

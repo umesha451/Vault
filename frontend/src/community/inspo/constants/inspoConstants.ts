@@ -26,6 +26,7 @@ export const ADD_INSPO_INITIAL_VALUES: AddInspoFormData = {
   type: InspoPieceType.ARTICLE,
   title: "",
   sourceUrl: "",
+  siteName: "",
   excerpt: "",
   file: null
 };

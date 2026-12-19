@@ -12,15 +12,24 @@ import { getYouTubeVideoId } from "~community/inspo/utils/inspoUtils";
 
 const HTTP_URL = /^https?:\/\/\S+$/;
 
+/** A link the server can read a title from. */
+export const isHttpUrl = (value: string): boolean =>
+  HTTP_URL.test(value.trim());
+
 /** Mirrors the backend rules in InspoPieceType, so errors show before submitting. */
 export const addInspoValidation = (translateText: TranslateText) =>
   Yup.object({
     type: Yup.mixed<InspoPieceType>()
       .oneOf(Object.values(InspoPieceType))
       .required(),
+    // With a link the title may stay empty: the server reads it from the page.
     title: Yup.string()
       .trim()
-      .required(translateText(["titleRequired"]))
+      .when("sourceUrl", ([sourceUrl], schema) =>
+        sourceUrl && isHttpUrl(sourceUrl)
+          ? schema
+          : schema.required(translateText(["titleRequired"]))
+      )
       .max(
         MAX_PIECE_TITLE_LENGTH,
         translateText(["titleTooLong"], { max: MAX_PIECE_TITLE_LENGTH })

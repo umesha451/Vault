@@ -15,6 +15,7 @@ const piece = (overrides: Partial<InspoPiece>): InspoPiece => ({
   type: InspoPieceType.LINK,
   title: "Slow web",
   sourceUrl: "https://example.com/slow",
+  siteName: null,
   excerpt: null,
   hasImage: false,
   createdAt: "2026-12-08T10:00:00Z",

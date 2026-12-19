@@ -46,6 +46,10 @@ public class InspoPiece {
 	@Column(name = "source_url")
 	private String sourceUrl;
 
+	/** The source's name from the link preview, shown instead of the bare host. */
+	@Column(name = "site_name")
+	private String siteName;
+
 	@Column(name = "excerpt")
 	private String excerpt;
 
@@ -62,12 +66,13 @@ public class InspoPiece {
 
 	/** A new piece. Blank optional fields are stored as null. */
 	public static InspoPiece create(Project project, InspoPieceType type, String title, String sourceUrl,
-			String excerpt, String fileKey) {
+			String siteName, String excerpt, String fileKey) {
 		InspoPiece piece = new InspoPiece();
 		piece.project = project;
 		piece.type = type;
 		piece.title = title.strip();
 		piece.sourceUrl = blankToNull(sourceUrl);
+		piece.siteName = blankToNull(siteName);
 		piece.excerpt = blankToNull(excerpt);
 		piece.fileKey = fileKey;
 		return piece;

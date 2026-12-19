@@ -1,7 +1,6 @@
 package com.vault.inspo.payload.request;
 
 import com.vault.inspo.type.InspoPieceType;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -23,9 +22,13 @@ public class CreateInspoPieceRequestDto {
 	@NotNull
 	private InspoPieceType type;
 
-	@NotBlank
+	/** Optional when there is a source link: the server then reads the page title. */
 	@Size(max = 300)
 	private String title;
+
+	/** The source's name, as returned by the link preview. */
+	@Size(max = 200)
+	private String siteName;
 
 	/** Only http(s), so a stored link can never run script when rendered. */
 	@Size(max = 2048)

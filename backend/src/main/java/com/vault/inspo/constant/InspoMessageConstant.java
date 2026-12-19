@@ -17,6 +17,8 @@ public enum InspoMessageConstant implements MessageConstant {
 	INSPO_ERROR_UNSUPPORTED_IMAGE_TYPE("api.error.inspo.unsupported-image-type"),
 	INSPO_ERROR_IMAGE_NOT_FOUND("api.error.inspo.image-not-found"),
 	INSPO_ERROR_LINK_TARGET_NOT_FOUND("api.error.inspo.link-target-not-found"),
+	INSPO_ERROR_TITLE_REQUIRED("api.error.inspo.title-required"),
+	INSPO_ERROR_URL_INVALID("api.error.inspo.url-invalid"),
 	INSPO_SUCCESS_PIECE_DELETED("api.success.inspo.piece-deleted");
 
 	private final String messageKey;

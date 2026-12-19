@@ -18,6 +18,8 @@ public class GetInspoPieceResponseDto {
 
 	private String title;
 
+	private String siteName;
+
 	private String sourceUrl;
 
 	private String excerpt;

@@ -10,6 +10,7 @@ import com.vault.inspo.service.DeleteInspoPieceService;
 import com.vault.inspo.service.GetInspoGraphService;
 import com.vault.inspo.service.GetInspoPieceImageService;
 import com.vault.inspo.service.GetInspoPieceService;
+import com.vault.inspo.service.GetLinkPreviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -50,6 +51,8 @@ public class InspoController {
 
 	private final CreateInspoLinkService createInspoLinkService;
 
+	private final GetLinkPreviewService getLinkPreviewService;
+
 	@Operation(summary = "Create piece", description = "Adds an excerpt, image, YouTube video or link (multipart)")
 	@PostMapping(value = "/pieces", consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
@@ -82,6 +85,14 @@ public class InspoController {
 	@DeleteMapping(value = "/pieces/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<ResponseEntityDto> deleteInspoPiece(@PathVariable Long id) {
 		ResponseEntityDto response = deleteInspoPieceService.deleteInspoPiece(id);
+		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+	@Operation(summary = "Get link preview",
+			description = "Reads a public page's title and site name; falls back to the URL when it cannot")
+	@GetMapping(value = "/link-preview", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<ResponseEntityDto> getLinkPreview(@RequestParam String url) {
+		ResponseEntityDto response = getLinkPreviewService.getLinkPreview(url);
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 

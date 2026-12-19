@@ -9,5 +9,6 @@ export const inspoEndpoints = {
     `${moduleAPIPath.INSPO}/pieces/${id}/image`,
   DELETE_INSPO_PIECE: (id: number): string =>
     `${moduleAPIPath.INSPO}/pieces/${id}`,
-  CREATE_INSPO_LINK: `${moduleAPIPath.INSPO}/links`
+  CREATE_INSPO_LINK: `${moduleAPIPath.INSPO}/links`,
+  GET_LINK_PREVIEW: `${moduleAPIPath.INSPO}/link-preview`
 };

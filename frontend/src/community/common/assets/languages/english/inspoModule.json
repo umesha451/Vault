@@ -37,7 +37,10 @@
     "excerptRequired": "Paste the excerpt you want to keep.",
     "imageRequired": "Choose an image.",
     "imageType": "Use a PNG, JPEG, GIF or WebP image.",
-    "imageSize": "The image must be 10 MB or smaller."
+    "imageSize": "The image must be 10 MB or smaller.",
+    "titleFromLink": "Leave empty to use the page’s title",
+    "fetchingTitle": "Fetching the page title…",
+    "titleFallback": "That page’s title couldn’t be read, so the link is used. You can change it."
   },
   "piece": {
     "fromInspo": "From Inspo",
