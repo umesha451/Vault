@@ -31,6 +31,7 @@ const config = [
   // A feature never reaches up into workspace; common never depends on a feature.
   {
     files: [
+      "src/community/auth/**",
       "src/community/article/**",
       "src/community/inspo/**",
       "src/community/comment/**",
@@ -65,6 +66,7 @@ const config = [
             {
               group: [
                 "~community/workspace/*",
+                "~community/auth/*",
                 "~community/article/*",
                 "~community/inspo/*",
                 "~community/comment/*",

@@ -1,4 +1,5 @@
 export const moduleAPIPath = {
+  AUTH: "/v1/auth",
   USER: "/v1/users",
   PROJECT: "/v1/projects",
   ARTICLE: "/v1/articles",

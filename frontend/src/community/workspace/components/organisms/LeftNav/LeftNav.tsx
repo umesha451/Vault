@@ -13,6 +13,7 @@ import ProjectNameForm from "~community/project/components/molecules/ProjectName
 import { useGetCurrentUser } from "~community/user/api/UserApi";
 import ProjectTree from "~community/workspace/components/organisms/ProjectTree/ProjectTree";
 import useNewArticle from "~community/workspace/hooks/useNewArticle";
+import useSignOutOfWorkspace from "~community/workspace/hooks/useSignOutOfWorkspace";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 const getInitials = (name: string): string =>
@@ -41,6 +42,7 @@ const LeftNav: FC = () => {
     (state) => state.setCreatingProject
   );
   const { data: user } = useGetCurrentUser();
+  const signOut = useSignOutOfWorkspace();
   const { data: tree } = useGetProjectTree();
   const { createNewArticle, isPending } = useNewArticle();
   const createProject = useCreateProject((project) => {
@@ -143,7 +145,17 @@ const LeftNav: FC = () => {
           >
             {getInitials(user.name)}
           </div>
-          <span className="text-text-soft">{user.name}</span>
+          <span className="min-w-0 flex-1 truncate text-text-soft">
+            {user.name}
+          </span>
+          <button
+            type="button"
+            onClick={() => signOut.mutate()}
+            disabled={signOut.isPending}
+            className="min-h-8 shrink-0 rounded-lg border-none bg-transparent px-2 text-label text-text-muted hover:bg-row-hover hover:text-text disabled:opacity-60"
+          >
+            {translateText(["signOut"])}
+          </button>
         </div>
       )}
     </nav>

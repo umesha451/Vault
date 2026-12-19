@@ -1,0 +1,38 @@
+{
+  "page": {
+    "appName": "Vault"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "noAccount": "Invited to the beta?",
+    "signUpLink": "Create your account"
+  },
+  "signUp": {
+    "title": "Create your account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in"
+  },
+  "form": {
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least {{min}} characters.",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "createAccount": "Create account",
+    "creatingAccount": "Creating account…",
+    "nameRequired": "Enter your name.",
+    "nameTooLong": "Use at most {{max}} characters.",
+    "emailRequired": "Enter your email.",
+    "emailInvalid": "Enter a valid email, like name@example.com.",
+    "passwordRequired": "Enter your password.",
+    "passwordTooShort": "Use at least {{min}} characters.",
+    "passwordTooLong": "Use at most {{max}} characters.",
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "emailNotInvited": "This email isn't on the beta list yet. Ask the owner for an invite.",
+      "emailTaken": "An account with this email already exists. Sign in instead.",
+      "generic": "Something went wrong. Please try again."
+    }
+  }
+}

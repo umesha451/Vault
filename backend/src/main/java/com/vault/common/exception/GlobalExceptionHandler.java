@@ -37,6 +37,11 @@ public class GlobalExceptionHandler {
 		return buildResponse(HttpStatus.NOT_FOUND, exception.getMessageConstant(), exception.getArgs());
 	}
 
+	@ExceptionHandler(UnauthorizedException.class)
+	public ResponseEntity<ResponseEntityDto> handleUnauthorized(UnauthorizedException exception) {
+		return buildResponse(HttpStatus.UNAUTHORIZED, exception.getMessageConstant(), exception.getArgs());
+	}
+
 	@ExceptionHandler({ ModuleException.class, ValidationException.class })
 	public ResponseEntity<ResponseEntityDto> handleBadRequest(VaultException exception) {
 		return buildResponse(HttpStatus.BAD_REQUEST, exception.getMessageConstant(), exception.getArgs());

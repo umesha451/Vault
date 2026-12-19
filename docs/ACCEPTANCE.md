@@ -71,17 +71,24 @@ access the code alone can't provide (hosting, backups).
 
 ### FR-17 Collapsible left sidebar (P1) ✅
 
-### FR-18 Sign up / sign in (P0) ⬜
-- [ ] Sign-up page: name, email, password (min 8 chars); accepted only if the email is on the beta
-      allow-list, otherwise a clear error
-- [ ] Sign-in page; wrong email or password gives one generic error
-- [ ] Passwords hashed with bcrypt; never returned by the API
-- [ ] Every API call except sign-up/sign-in requires a session; unauthenticated calls get 401 and the app
-      shows the sign-in page
-- [ ] Each user sees and changes only their own projects, articles, Inspo, comments and images — a test
-      where user B gets 404 on each of user A's resources
-- [ ] Sign out from the user menu
-- [ ] Session cookie is HttpOnly, SameSite, Secure in production; CSRF protection on state-changing calls
+### FR-18 Sign up / sign in (P0) 🟡 (only the production Secure flag is left, blocked on hosting)
+- [x] Sign-up page: name, email, password (min 8 chars); accepted only if the email is on the beta
+      allow-list (`VAULT_BETA_ALLOWED_EMAILS`), otherwise a clear error — `AuthControllerIntegrationTest`,
+      `SignInForm.test` (SignUpForm), Playwright e2e
+- [x] Sign-in page; wrong email, unknown email or an account without a password give one generic error —
+      `AuthControllerIntegrationTest.signInFailuresAreGeneric`, `SignInForm.test`, Playwright e2e
+- [x] Passwords hashed with bcrypt; never returned by the API — `AuthControllerIntegrationTest.passwordIsHashed`,
+      `AuthSessionHttpTest`
+- [x] Every API call except sign-up/sign-in requires a session; unauthenticated calls get 401 and the app
+      shows the sign-in page — `AuthControllerIntegrationTest.anonymousCallsAreRefused`,
+      `axiosInterceptor.test`, Playwright e2e
+- [x] Each user sees and changes only their own projects, articles, Inspo, comments and images — user B
+      gets 404 (or empty lists) on every one of user A's resources — `OwnershipIntegrationTest`, Playwright e2e
+- [x] Sign out from the user menu — `AuthControllerIntegrationTest.signOutEndsSession`, Playwright e2e
+- [x] Session cookie is HttpOnly and SameSite=Lax; CSRF protection on state-changing calls —
+      `AuthSessionHttpTest`, `AuthControllerIntegrationTest.missingCsrfTokenIsRefused`
+- [ ] Session cookie is Secure in production — configured (`VAULT_SECURE_COOKIE=true`); verify on the
+      hosted HTTPS site 🔒 hosting
 
 ### FR-19 Font option per article (P2) ⬜
 - [ ] Serif / sans toggle per article, saved with the article and restored on reload
@@ -110,7 +117,7 @@ access the code alone can't provide (hosting, backups).
 | Performance | Readability results ≤ 300 ms after a pause for a 3,000-word article — benchmark test | ⬜ |
 | Performance | Workspace loads in < 2 s; typing latency < 50 ms — Playwright timing check | ⬜ |
 | Reliability | Unsaved text is kept in a local draft cache and restored on reload after a crash or lost connection | ⬜ |
-| Security | Passwords bcrypt-hashed; every call checks ownership; uploads type- and size-checked | 🟡 (uploads ✅, rest with FR-18) |
+| Security | Passwords bcrypt-hashed; every call checks ownership; uploads type- and size-checked | ✅ `AuthControllerIntegrationTest`, `OwnershipIntegrationTest`, `InspoControllerIntegrationTest` |
 | Security | HTTPS only in production | 🔒 hosting |
 | Privacy | Article text never sent to third parties; previews fetch only title and source | 🟡 (with FR-5) |
 | Privacy | Work exportable any time (FR-20); a user's data can be deleted on request | ⬜ |
@@ -122,5 +129,6 @@ access the code alone can't provide (hosting, backups).
 
 ## Owner decisions still open (from the PRD)
 - Hosting platform (Render, Railway or Fly.io) — blocks HTTPS and backups.
-- Beta access: invite links, allow-list, or both — the build uses an **email allow-list** until decided.
+- Beta access: invite links, allow-list, or both — the build uses an **email allow-list**
+  (`VAULT_BETA_ALLOWED_EMAILS`) until decided.
 - Readability formula (ARI default) — decided after the 20-article Hemingway comparison (a process step).

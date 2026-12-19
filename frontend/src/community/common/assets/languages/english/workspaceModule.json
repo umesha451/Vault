@@ -10,7 +10,8 @@
     "newProject": "New project",
     "articleCount_one": "{{count}} article",
     "articleCount_other": "{{count}} articles",
-    "loadFailed": "Projects could not be loaded."
+    "loadFailed": "Projects could not be loaded.",
+    "signOut": "Sign out"
   },
   "editor": {
     "label": "Editor",

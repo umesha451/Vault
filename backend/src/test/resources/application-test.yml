@@ -6,3 +6,4 @@ spring:
 
 vault:
   storage-local-dir: target/test-uploads
+  beta-allowed-emails: me@vault.local,new@vault.local,second@vault.local,e2e@vault.local

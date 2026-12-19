@@ -23,8 +23,19 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
+server:
+  servlet:
+    session:
+      timeout: 14d
+      cookie:
+        name: VAULT_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${VAULT_SECURE_COOKIE:false}
+
 vault:
-  single-user-email: ${VAULT_SINGLE_USER_EMAIL:me@vault.local}
+  # Beta: only these emails may sign up (comma-separated in the env variable).
+  beta-allowed-emails: ${VAULT_BETA_ALLOWED_EMAILS:me@vault.local}
   storage-local-dir: ${VAULT_STORAGE_DIR:./data/uploads}
   cors-allowed-origins:
     - ${VAULT_FRONTEND_ORIGIN:http://localhost:3000}

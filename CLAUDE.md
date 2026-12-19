@@ -5,7 +5,7 @@ Product, design and decisions: `VAULT_HANDOFF.md`. Visual reference: `design/vau
 
 ## Stack
 - `backend/` — Java 21, Spring Boot 4, PostgreSQL, Liquibase, JPA (+ Criteria metamodel), MapStruct, Lombok.
-- `frontend/` — Next.js (pages router), React 19, TypeScript, TanStack Query, axios (`authFetch`), zustand,
+- `frontend/` — Next.js (pages router; the Next server proxies `/v1/*` to the API), React 19, TypeScript, TanStack Query, axios (`authFetch`), zustand,
   Formik + Yup, Tailwind 4, react-i18next, luxon, TipTap (editor), d3-force (Inspo graph layout).
 - `docker-compose.yml` — Postgres for local dev. Uploaded images go to `backend/data/uploads`
   (`FileStorage` / `LocalFileStorage`; an S3 implementation can replace it).
@@ -14,7 +14,10 @@ Product, design and decisions: `VAULT_HANDOFF.md`. Visual reference: `design/vau
 Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. Vault-specific notes:
 - No enterprise / `Ep*` / `src/fallback` split: everything lives in `com.vault.<module>` and `src/community/<module>`.
 - No `@rootcodelabs/skapp-ui`: use the Vault atoms in `src/community/common/components/atoms`.
-- Single-user for now: `CurrentUserService.getCurrentUser()` returns the seeded user. No `@PreAuthorize` yet.
+- Auth: Spring Security session cookie (`VAULT_SESSION`) + SPA CSRF (`XSRF-TOKEN` cookie → `X-XSRF-TOKEN`
+  header). The session principal is the user id; services get the user from `CurrentUserService` and scope
+  every query by owner. Sign-up is limited to `vault.beta-allowed-emails`. Integration tests use
+  `@VaultIntegrationTest` (signed in as the seeded user, CSRF included).
 - Message enums are one per module (`CommonMessageConstant`, …), keys `api.error.<module>.<kebab>`, text in
   `backend/src/main/resources/messages/vault-messages.properties`.
 - Design tokens live in `frontend/src/styles/globals.css` (`--color-*`). No colour literals in components.
@@ -25,7 +28,7 @@ Architecture:
 - Backend entities own their state changes (`Project.create/rename/deactivate`, `Article.createIn/update/
   deactivate`); no public setters. Services orchestrate: load (ownership-scoped), call domain methods, save, map.
 - User-facing messages go through `MessageResolver` (common), never `MessageSource` directly.
-- Frontend layers: `workspace` (composes the screen, owns tabs/layout/nav) → feature modules (`article`,
+- Frontend layers: `workspace` (composes the screen, owns tabs/layout/nav) → feature modules (`auth`, `article`,
   `project`, `readability`, `inspo`, `comment`, `user`) → `common`. Each feature owns its zustand store.
   Features never import `workspace` and `common` never imports a feature (ESLint `no-restricted-imports`).
 

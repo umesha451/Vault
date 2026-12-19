@@ -2,6 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import articleModule from "~community/common/assets/languages/english/articleModule.json";
+import authModule from "~community/common/assets/languages/english/authModule.json";
 import commentModule from "~community/common/assets/languages/english/commentModule.json";
 import commonModule from "~community/common/assets/languages/english/commonModule.json";
 import inspoModule from "~community/common/assets/languages/english/inspoModule.json";
@@ -15,6 +16,7 @@ i18n.use(initReactI18next).init({
     en: {
       translation: {
         commonModule,
+        authModule,
         workspaceModule,
         projectModule,
         articleModule,

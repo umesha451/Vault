@@ -23,6 +23,13 @@ cd backend && mvn spring-boot:run    # API on http://localhost:8080, Swagger at 
 cd frontend && npm install && npm run dev   # app on http://localhost:3000
 ```
 
+Open http://localhost:3000 and create your account. During the beta only emails in
+`VAULT_BETA_ALLOWED_EMAILS` (comma-separated, default `me@vault.local`) can sign up. Signing up with
+`me@vault.local` claims the seeded user and keeps its existing projects.
+
+The Next.js server proxies `/v1/*` to the API (`VAULT_API_ORIGIN` in `frontend/.env.*`), so the session
+and CSRF cookies are first-party. In production set `VAULT_SECURE_COOKIE=true` (HTTPS only).
+
 Uploaded images are stored in `backend/data/uploads` (set `VAULT_STORAGE_DIR` to change it).
 
 ## Tests and checks
@@ -63,7 +70,7 @@ On macOS, Cmd stands in for Ctrl and Option for Alt.
 **Frontend** (`frontend/`, Next.js pages router, React 19, TanStack Query, zustand, TipTap, Tailwind)
 
 - Layers, enforced by ESLint: `workspace` (composes the screen: tabs, layout, nav) → feature modules
-  (`article`, `project`, `readability`, `inspo`, `comment`, `user`) → `common`.
+  (`auth`, `article`, `project`, `readability`, `inspo`, `comment`, `user`) → `common`.
 - Server data lives in React Query (one hook per endpoint); UI state in a zustand store per module.
 - The editor is TipTap with three extensions: readability highlights, the comment mark, and comment
   widgets (bubbles and inline threads rendered by React through portals).
@@ -74,6 +81,7 @@ On macOS, Cmd stands in for Ctrl and Option for Alt.
 
 | Method | Path | Purpose |
 |---|---|---|
+| POST | `/v1/auth/sign-up`, `/v1/auth/sign-in`, `/v1/auth/sign-out` | Account and session (cookie + CSRF) |
 | GET | `/v1/users/me` | Current user |
 | GET, POST | `/v1/projects` | Project tree, create project |
 | PATCH, DELETE | `/v1/projects/{id}` | Rename, delete (soft) |
@@ -91,7 +99,7 @@ On macOS, Cmd stands in for Ctrl and Option for Alt.
 
 ## Known limits
 
-- Single user: every request acts as the seeded user (`CurrentUserService`); login is the next step.
+- Sessions are kept in the API's memory, so restarting the API signs everyone out.
 - Images are stored on local disk; image type is checked from the upload's declared content type.
 - Ctrl+T/W/Shift+T only reach the app when it runs as an installed app; use the Alt shortcuts in a
   browser.
