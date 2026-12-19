@@ -57,7 +57,27 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   [IconName.CHEVRON_RIGHT]: <path d="m9 18 6-6-6-6" />,
-  [IconName.CHEVRON_DOWN]: <path d="m6 9 6 6 6-6" />
+  [IconName.CHEVRON_DOWN]: <path d="m6 9 6 6 6-6" />,
+  [IconName.HEADING]: <path d="M6 4v16M18 4v16M6 12h12" />,
+  [IconName.BOLD]: (
+    <path d="M7 4h6.5a4 4 0 0 1 0 8H7zM7 12h7.5a4 4 0 0 1 0 8H7z" />
+  ),
+  [IconName.ITALIC]: <path d="M19 4h-9M14 20H5M15 4 9 20" />,
+  [IconName.LINK]: (
+    <>
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+      <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+    </>
+  ),
+  [IconName.LIST_BULLETED]: (
+    <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+  ),
+  [IconName.LIST_NUMBERED]: (
+    <path d="M10 6h10M10 12h10M10 18h10M4 4.5h1.5V9M4 9h3M4 14.5c.5-.6 1.2-.9 2-.7.9.3 1 1.4.3 2L4 18.5h3" />
+  ),
+  [IconName.QUOTE]: (
+    <path d="M7 7H4v6h3.5v1.5A2.5 2.5 0 0 1 5 17M17 7h-3v6h3.5v1.5A2.5 2.5 0 0 1 15 17" />
+  )
 };
 
 const Icon: FC<Props> = ({ name, size = 16, strokeWidth = 1.8 }) => (

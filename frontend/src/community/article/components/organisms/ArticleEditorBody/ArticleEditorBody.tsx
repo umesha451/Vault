@@ -12,6 +12,8 @@ import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
+import FormattingToolbar from "~community/article/components/organisms/FormattingToolbar/FormattingToolbar";
+import { ARTICLE_LINK_OPTIONS } from "~community/article/constants/articleConstants";
 import useArticleAutosave from "~community/article/hooks/useArticleAutosave";
 import { useArticleStore } from "~community/article/store/articleStore";
 import { Article } from "~community/article/types/ArticleTypes";
@@ -45,7 +47,7 @@ const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: ARTICLE_LINK_OPTIONS }),
       Placeholder.configure({
         placeholder: translateText(["bodyPlaceholder"])
       }),
@@ -119,6 +121,7 @@ const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
         className="resize-none overflow-hidden border-none bg-transparent p-0 font-serif text-display leading-[1.2] font-semibold text-text-strong outline-none placeholder:text-text-faint focus-visible:outline-none"
       />
       <EditorContent editor={editor} />
+      {editor && <FormattingToolbar editor={editor} />}
       <ArticleComments
         editor={editor}
         articleId={article.id}

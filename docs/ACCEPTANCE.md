@@ -15,14 +15,21 @@ access the code alone can't provide (hosting, backups).
 - [x] Delete a project (⋯ menu, confirm dialog) — `ProjectControllerIntegrationTest`
 - [x] Project tree expands to list its articles — `ProjectTree` tests
 
-### FR-2 Rich-text editor on a 680 px column (P0) 🟡
+### FR-2 Rich-text editor on a 680 px column (P0) ✅
 - [x] Headings, bold, italic, lists and quotes via keyboard and Markdown shortcuts (TipTap StarterKit);
       list markers restored (Tailwind preflight had removed them) — `design/responsive-360-article.png`
 - [x] Reading column max 680 px, Charter 18 px, line-height 1.8
-- [ ] Formatting is reachable without knowing shortcuts: a selection toolbar with heading, bold, italic,
-      link, bulleted list, numbered list and quote buttons, each with an `aria-label`
-- [ ] Add, edit and remove a link on selected text (toolbar button + Ctrl+K); links open safely
-      (`rel="noopener noreferrer"`)
+- [x] Formatting is reachable without knowing shortcuts: a selection toolbar with heading, bold, italic,
+      link, bulleted list, numbered list and quote buttons, each with an `aria-label` (and `aria-pressed`,
+      tooltips naming the shortcut). Keyboard: Alt+F10 enters the toolbar, arrows/Home/End move, Escape
+      returns to the text. Sits above the selection, Comment below; fits at 360 px; axe zero violations
+      — `frontend/e2e/formatting-toolbar.js` (31 checks), `design/fr2-toolbar.png`, `design/fr2-toolbar-360.png`
+- [x] Add, edit and remove a link on selected text (toolbar button + Ctrl+K); links open safely
+      (`rel="noopener noreferrer"`) — Ctrl+K on a selection adds, inside a link edits (prefilled);
+      Remove link / empty + Apply unlinks; only http(s) and mailto are stored (`javascript:` etc. refused,
+      bare domains get https://); `target="_blank" rel="noopener noreferrer nofollow"`, kept after reload;
+      clicking a link while writing does not navigate — `articleUtils.test.ts`, `formatting-toolbar.js`,
+      `design/fr2-link-edit.png`
 
 ### FR-3 Autosave (P0) ✅
 - [x] Saves 1 s after the last keystroke (≤ 2 s) — `useArticleAutosave` tests

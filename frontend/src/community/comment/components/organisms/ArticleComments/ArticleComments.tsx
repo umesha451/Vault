@@ -144,6 +144,9 @@ const ArticleComments: FC<Props> = ({
       {editor && isVisible && (
         <BubbleMenu
           editor={editor}
+          pluginKey="commentMenu"
+          // Below the selection: the formatting toolbar sits above it.
+          options={{ placement: "bottom" }}
           shouldShow={({ editor: current, from, to }) =>
             pendingRangeRef.current !== null ||
             (from !== to && current.isFocused)
