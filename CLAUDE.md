@@ -33,7 +33,8 @@ Hard rules (summary): one endpoint = one service = one response DTO; one reposit
 try/catch; no new util classes; frontend never writes `undefined`, no `??`/`||` fallbacks, no DOM query selectors.
 
 ## Git
-- Never add a `Co-Authored-By` line to commit messages.
+- Commits are attributed to the repository owner only: never add `Co-Authored-By`, `Claude-Session`,
+  "Generated with Claude" or any other AI/assistant attribution to commit messages or PR descriptions.
 
 ## Commands
 ```bash
