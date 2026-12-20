@@ -34,8 +34,13 @@ const buildArticle = (run: number): TextBlock[] => {
   return blocks;
 };
 
-const p95 = (times: number[]): number =>
-  [...times].sort((a, b) => a - b)[Math.floor(times.length * 0.95)];
+const percentile = (times: number[], share: number): number =>
+  [...times].sort((a, b) => a - b)[Math.floor(times.length * share)];
+
+const p95 = (times: number[]): number => percentile(times, 0.95);
+
+/** Typical time: ignores the odd GC pause or a busy test worker. */
+const median = (times: number[]): number => percentile(times, 0.5);
 
 /** A whole article analysed from scratch, as on opening it. */
 let nextRun = 0;
@@ -82,10 +87,11 @@ describe("readability engine performance", () => {
 
   it("re-analyses only the edited block on a keystroke", () => {
     timeKeystrokes(5);
-    const keystroke = p95(timeKeystrokes(40));
-    const cold = p95(timeColdRuns(20));
+    const keystrokes = timeKeystrokes(40);
+    const cold = timeColdRuns(20);
 
-    expect(keystroke).toBeLessThan(KEYSTROKE_BUDGET_MS);
-    expect(keystroke).toBeLessThan(cold / 3);
+    expect(p95(keystrokes)).toBeLessThan(KEYSTROKE_BUDGET_MS);
+    // Medians: the cache must make a keystroke clearly cheaper than a full analysis.
+    expect(median(keystrokes)).toBeLessThan(median(cold) / 3);
   });
 });
