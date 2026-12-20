@@ -11,7 +11,7 @@ import authFetch from "~community/common/utils/axiosInterceptor";
 
 jest.mock("next/router", () => ({
   __esModule: true,
-  default: { replace: jest.fn(), pathname: "/sign-in" }
+  default: { replace: jest.fn(), pathname: "/sign-in", query: {} }
 }));
 
 jest.mock("~community/common/utils/axiosInterceptor", () => ({
@@ -34,6 +34,7 @@ const renderWithClient = (ui: ReactElement) =>
 beforeEach(() => {
   post.mockReset();
   (Router.replace as jest.Mock).mockReset();
+  (Router as unknown as { query: object }).query = {};
 });
 
 describe("SignInForm", () => {
@@ -69,6 +70,36 @@ describe("SignInForm", () => {
       email: "me@vault.local",
       password: "correct horse"
     });
+  });
+
+  it("returns to the page that asked for sign-in, never to another site", async () => {
+    post.mockResolvedValue({
+      data: { results: [{ id: 1, name: "Umesha", email: "me@vault.local" }] }
+    });
+    (Router as unknown as { query: object }).query = {
+      next: "/clip?url=https%3A%2F%2Fexample.com"
+    };
+    const { unmount } = renderWithClient(<SignInForm />);
+    await userEvent.type(screen.getByLabelText("Email"), "me@vault.local");
+    await userEvent.type(screen.getByLabelText("Password"), "correct horse");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() =>
+      expect(Router.replace).toHaveBeenCalledWith(
+        "/clip?url=https%3A%2F%2Fexample.com"
+      )
+    );
+    unmount();
+
+    for (const next of ["//evil.example", "https://evil.example", "/\\evil"]) {
+      (Router.replace as jest.Mock).mockReset();
+      (Router as unknown as { query: object }).query = { next };
+      const view = renderWithClient(<SignInForm />);
+      await userEvent.type(screen.getByLabelText("Email"), "me@vault.local");
+      await userEvent.type(screen.getByLabelText("Password"), "correct horse");
+      await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+      await waitFor(() => expect(Router.replace).toHaveBeenCalledWith("/"));
+      view.unmount();
+    }
   });
 
   it("shows one generic message for wrong credentials", async () => {

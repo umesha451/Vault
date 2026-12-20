@@ -9,9 +9,10 @@ import AuthTextField from "~community/auth/components/molecules/AuthTextField/Au
 import { SignInFormData } from "~community/auth/types/AuthTypes";
 import {
   getAuthErrorKey,
+  getReturnPath,
   signInValidation
 } from "~community/auth/utils/validations";
-import { ROUTES } from "~community/common/constants/routes";
+import { RETURN_PATH_PARAM } from "~community/common/constants/routes";
 import useTranslator from "~community/common/hooks/useTranslator";
 import { getMessageKey } from "~community/common/utils/apiErrors";
 
@@ -21,7 +22,7 @@ const SignInForm: FC = () => {
   const [serverErrorKey, setServerErrorKey] = useState<string | null>(null);
 
   const signIn = useSignIn(
-    () => Router.replace(ROUTES.HOME),
+    () => Router.replace(getReturnPath(Router.query[RETURN_PATH_PARAM])),
     (error: AxiosError) =>
       setServerErrorKey(getAuthErrorKey(getMessageKey(error)))
   );

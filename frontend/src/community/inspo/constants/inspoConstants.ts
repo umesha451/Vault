@@ -6,6 +6,7 @@ import {
 /** Match the backend limits on CreateInspoPieceRequestDto. */
 export const MAX_PIECE_TITLE_LENGTH = 300;
 export const MAX_SOURCE_URL_LENGTH = 2048;
+export const MAX_EXCERPT_LENGTH = 20000;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_MIME_TYPES = [
   "image/png",
@@ -46,3 +47,6 @@ export const GRAPH_LABEL_GAP = 8;
 export const GRAPH_EDGE_GAP = 4;
 /** Used until the box has been measured (first render, tests without ResizeObserver). */
 export const GRAPH_DEFAULT_SIZE = { width: 300, height: 360 };
+
+/** BroadcastChannel the web clipper uses to tell open Vault tabs that Inspo changed. */
+export const INSPO_CHANGE_CHANNEL = "vault-inspo";

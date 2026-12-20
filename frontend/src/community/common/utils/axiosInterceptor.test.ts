@@ -7,7 +7,7 @@ import authFetch, {
 
 jest.mock("next/router", () => ({
   __esModule: true,
-  default: { replace: jest.fn(), pathname: "/" }
+  default: { replace: jest.fn(), pathname: "/", asPath: "/" }
 }));
 
 const error = (status: number, url: string, messageKey: string, extra = {}) =>
@@ -19,6 +19,7 @@ const error = (status: number, url: string, messageKey: string, extra = {}) =>
 beforeEach(() => {
   (Router.replace as jest.Mock).mockReset();
   (Router as unknown as { pathname: string }).pathname = "/";
+  (Router as unknown as { asPath: string }).asPath = "/";
 });
 
 describe("handleResponseError", () => {
@@ -28,7 +29,24 @@ describe("handleResponseError", () => {
         error(401, "/v1/projects", "AUTH_ERROR_UNAUTHENTICATED")
       )
     ).rejects.toBeTruthy();
-    expect(Router.replace).toHaveBeenCalledWith("/sign-in");
+    expect(Router.replace).toHaveBeenCalledWith({
+      pathname: "/sign-in",
+      query: {}
+    });
+  });
+
+  it("remembers the page to return to after sign-in", async () => {
+    (Router as unknown as { pathname: string }).pathname = "/clip";
+    (Router as unknown as { asPath: string }).asPath = "/clip?url=x";
+    await expect(
+      handleResponseError(
+        error(401, "/v1/users/me", "AUTH_ERROR_UNAUTHENTICATED")
+      )
+    ).rejects.toBeTruthy();
+    expect(Router.replace).toHaveBeenCalledWith({
+      pathname: "/sign-in",
+      query: { next: "/clip?url=x" }
+    });
   });
 
   it("does not redirect for a failed sign-in or on the auth pages", async () => {

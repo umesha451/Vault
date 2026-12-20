@@ -22,3 +22,12 @@ Range.prototype.getBoundingClientRect = function getBoundingClientRect() {
 
 // jsdom has no layout, so no scrolling.
 Element.prototype.scrollIntoView = function scrollIntoView() {};
+
+// jsdom has no BroadcastChannel: a stand-in that delivers nothing.
+class SilentBroadcastChannel {
+  onmessage: ((event: MessageEvent) => void) | null = null;
+  postMessage(): void {}
+  close(): void {}
+}
+globalThis.BroadcastChannel =
+  SilentBroadcastChannel as unknown as typeof BroadcastChannel;

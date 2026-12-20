@@ -40,7 +40,9 @@
     "imageSize": "The image must be 10 MB or smaller.",
     "titleFromLink": "Leave empty to use the page’s title",
     "fetchingTitle": "Fetching the page title…",
-    "titleFallback": "That page’s title couldn’t be read, so the link is used. You can change it."
+    "titleFallback": "That page’s title couldn’t be read, so the link is used. You can change it.",
+    "bookmarklet": "Save from any web page with the bookmarklet",
+    "opensInNewTab": "(opens in a new tab)"
   },
   "piece": {
     "fromInspo": "From Inspo",
@@ -67,5 +69,19 @@
       "confirm": "Move",
       "moved": "Moved to {{name}}"
     }
+  },
+  "bookmarklet": {
+    "title": "Save to Vault from any page",
+    "intro": "The Save to Vault bookmarklet adds the page you are reading to Inspo in one click: its title, its link and any text you selected, as the excerpt. It goes to the project you used last; you can undo it or pick another project straight away.",
+    "linkLabel": "Save to Vault",
+    "dragHint": "Drag this button to your bookmarks bar. Clicking it here does nothing.",
+    "steps": {
+      "showBar": "Show your browser's bookmarks bar (Ctrl+Shift+B, or ⌘+Shift+B on a Mac).",
+      "drag": "Drag the Save to Vault button onto the bar.",
+      "select": "On any web page, select the passage you want to keep (optional).",
+      "click": "Click Save to Vault in the bar. A small Vault window confirms the save; sign in there if asked."
+    },
+    "privacy": "The bookmarklet only sends the page's address, title and your selection to Vault. It reads nothing else from the page.",
+    "back": "Back to Vault"
   }
 }

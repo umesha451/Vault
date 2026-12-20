@@ -45,5 +45,22 @@
     "inspoEmpty": "Open an article to see its inspiration graph.",
     "commentsEmpty": "No comments yet.",
     "hiddenToast": "Side panel hidden"
+  },
+  "clip": {
+    "label": "Save to Vault",
+    "saving": "Saving to Vault…",
+    "saved": "Saved to {{project}}",
+    "undo": "Undo",
+    "changeProject": "Change project",
+    "project": "Project",
+    "move": "Move",
+    "close": "Close",
+    "removed": "Removed from Vault.",
+    "failed": "This page could not be saved.",
+    "retry": "Try again",
+    "invalidTitle": "This page can't be saved",
+    "invalidDescription": "Vault saves web pages with an http or https address.",
+    "noProjectTitle": "Create a project in Vault first, then try again.",
+    "openVault": "Open Vault"
   }
 }

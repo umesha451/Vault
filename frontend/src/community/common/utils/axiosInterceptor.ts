@@ -3,7 +3,11 @@ import Router from "next/router";
 
 import { moduleAPIPath } from "~community/common/constants/configs";
 import { AUTH_ERROR_FORBIDDEN } from "~community/common/constants/errorMessageKeys";
-import { PUBLIC_ROUTES, ROUTES } from "~community/common/constants/routes";
+import {
+  PUBLIC_ROUTES,
+  RETURN_PATH_PARAM,
+  ROUTES
+} from "~community/common/constants/routes";
 import { getMessageKey } from "~community/common/utils/apiErrors";
 
 /**
@@ -27,7 +31,8 @@ const isAuthEndpoint = (url: string | null): boolean =>
 /**
  * - 403 for a missing/stale CSRF token: the refusal itself sets a fresh XSRF-TOKEN cookie,
  *   so the request is retried once.
- * - 401 outside sign-in/sign-up: the session is gone, so go to the sign-in page.
+ * - 401 outside sign-in/sign-up: the session is gone, so go to the sign-in page, which
+ *   returns to the current page afterwards.
  */
 export const handleResponseError = (error: AxiosError): Promise<unknown> => {
   const config = error.config as RetriableConfig | null;
@@ -50,7 +55,13 @@ export const handleResponseError = (error: AxiosError): Promise<unknown> => {
     !isAuthEndpoint(config ? (config.url as string) : null) &&
     !PUBLIC_ROUTES.includes(Router.pathname)
   ) {
-    Router.replace(ROUTES.SIGN_IN);
+    Router.replace({
+      pathname: ROUTES.SIGN_IN,
+      query:
+        Router.asPath === ROUTES.HOME
+          ? {}
+          : { [RETURN_PATH_PARAM]: Router.asPath }
+    });
   }
 
   return Promise.reject(error);

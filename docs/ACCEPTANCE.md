@@ -133,11 +133,23 @@ access the code alone can't provide (hosting, backups).
 - [x] Only the owner can export — another user gets 404 on both —
       `ArticleExportIntegrationTest.onlyOwnerCanExport`
 
-### FR-21 Bookmarklet (P1) ⬜
-- [ ] A page in Vault shows a draggable bookmarklet link with instructions
-- [ ] Clicking it on any page saves title, URL and selected text (as excerpt) to the last-used project
-- [ ] A confirmation toast offers Undo and Change project
-- [ ] Works only for a signed-in user; does nothing harmful on pages with odd titles/selections
+### FR-21 Bookmarklet (P1) ✅
+- [x] A page in Vault shows a draggable bookmarklet link with instructions — `/bookmarklet`
+      (`BookmarkletGuide`), linked from Add to Inspo; `e2e/bookmarklet.js`; `design/bookmarklet-guide.png`;
+      axe zero violations, no overflow at 360 px
+- [x] Clicking it on any page saves title, URL and selected text (as excerpt) to the last-used project —
+      the bookmarklet opens Vault's own `/clip` page in a small window (nothing runs against the visited
+      site; the save uses the Vault session and CSRF token); last-used = the project last selected in the
+      workspace; with a selection the piece is an excerpt, else a link (YouTube → video); open Vault
+      windows refresh their graph. `e2e/bookmarklet.js` (title, URL, excerpt, type, live refresh)
+- [x] A confirmation toast offers Undo and Change project — Undo deletes the piece, Change project moves it
+      (FR-22 endpoint) and becomes the next clip's project; `e2e/bookmarklet.js`;
+      `design/bookmarklet-saved.png`, `design/bookmarklet-change.png`
+- [x] Works only for a signed-in user; does nothing harmful on pages with odd titles/selections — signed out,
+      `/clip` sends the visitor to sign-in and returns afterwards (`?next=`, same-site paths only:
+      `SignInForm.test.tsx`, `axiosInterceptor.test.ts`); markup titles/selections are stored and shown as
+      text, control characters dropped, title cut to 300, `javascript:`/`file:` pages refused, no alert
+      fires (`e2e/bookmarklet.js`, 22 checks)
 
 ### FR-22 Move an Inspo piece (P1) ✅
 - [x] Piece tab offers "Move to project"; the piece, its comments and its graph links follow the move

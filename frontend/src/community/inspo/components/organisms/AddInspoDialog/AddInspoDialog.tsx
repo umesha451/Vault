@@ -9,6 +9,7 @@ import {
 
 import { useFormik } from "formik";
 
+import { ROUTES } from "~community/common/constants/routes";
 import { ToastType } from "~community/common/enums/ToastType";
 import useApiErrorToast from "~community/common/hooks/useApiErrorToast";
 import useToast from "~community/common/hooks/useToast";
@@ -315,6 +316,16 @@ const AddInspoDialog: FC<Props> = ({
             {...describedBy("sourceUrl")}
           />
           {renderError("sourceUrl")}
+
+          <a
+            href={ROUTES.BOOKMARKLET}
+            target="_blank"
+            rel="noopener"
+            className="self-start text-caption text-accent"
+          >
+            {translateText(["bookmarklet"])}
+            <span className="sr-only"> {translateText(["opensInNewTab"])}</span>
+          </a>
 
           <div className="mt-2 flex justify-end gap-2">
             <button

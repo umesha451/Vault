@@ -1,3 +1,4 @@
+import { ParsedUrlQuery } from "querystring";
 import * as Yup from "yup";
 
 import {
@@ -10,6 +11,7 @@ import {
   AUTH_ERROR_EMAIL_TAKEN,
   AUTH_ERROR_INVALID_CREDENTIALS
 } from "~community/common/constants/errorMessageKeys";
+import { ROUTES } from "~community/common/constants/routes";
 import { TranslateText } from "~community/common/hooks/useTranslator";
 
 const emailField = (translateText: TranslateText) =>
@@ -59,3 +61,15 @@ export const getAuthErrorKey = (messageKey: string | null): string => {
       return "generic";
   }
 };
+
+/**
+ * Where to go after signing in: the page that sent the visitor to sign-in, if it is a
+ * path on this site (never another origin, so the parameter cannot redirect elsewhere).
+ */
+export const getReturnPath = (next: ParsedUrlQuery[string]): string =>
+  typeof next === "string" &&
+  next.startsWith("/") &&
+  !next.startsWith("//") &&
+  !next.startsWith("/\\")
+    ? next
+    : ROUTES.HOME;
