@@ -19,15 +19,13 @@ class ProjectTest {
 	}
 
 	@Test
-	@DisplayName("rename trims and deactivate soft deletes")
-	void renameAndDeactivate() {
+	@DisplayName("rename trims")
+	void rename() {
 		Project project = Project.create(7L, "Essays");
 
 		project.rename(" Long reads ");
-		project.deactivate();
 
 		assertThat(project.getName()).isEqualTo("Long reads");
-		assertThat(project.getIsActive()).isFalse();
 	}
 
 }

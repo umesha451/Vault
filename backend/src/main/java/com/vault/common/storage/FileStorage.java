@@ -23,4 +23,10 @@ public interface FileStorage {
 	/** Loads a stored file. */
 	Resource load(String key);
 
+	/**
+	 * Removes a stored file. Returns whether a file was removed; a missing file is not an
+	 * error, so deleting twice is safe.
+	 */
+	boolean delete(String key);
+
 }

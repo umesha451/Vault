@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A user's project. State changes go through its methods (create, rename, deactivate) so
- * the rules for names and soft delete live in one place.
+ * A user's project. State changes go through its methods (create, rename) so the rules
+ * for names and soft delete live in one place.
  */
 @Entity
 @Getter
@@ -57,14 +57,6 @@ public class Project {
 
 	public void rename(String name) {
 		this.name = name.strip();
-	}
-
-	/**
-	 * Soft delete. Its articles become unreachable, since lookups require an active
-	 * project.
-	 */
-	public void deactivate() {
-		this.isActive = false;
 	}
 
 }

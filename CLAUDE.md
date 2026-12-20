@@ -25,8 +25,10 @@ Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. 
   closes the focused tab), dialogs use the native modal `<dialog>`.
 
 Architecture:
-- Backend entities own their state changes (`Project.create/rename/deactivate`, `Article.createIn/update/
-  deactivate`); no public setters. Services orchestrate: load (ownership-scoped), call domain methods, save, map.
+- Backend entities own their state changes (`Project.create/rename`, `Article.createIn/update/deactivate`);
+  no public setters. Services orchestrate: load (ownership-scoped), call domain methods, save, map.
+- Deleting a project is a hard delete: foreign keys cascade (articles, pieces, links, comments, replies) and
+  `ProjectDeletingEvent` listeners remove what the database cannot (uploaded files, after commit).
 - User-facing messages go through `MessageResolver` (common), never `MessageSource` directly.
 - Frontend layers: `workspace` (composes the screen, owns tabs/layout/nav) → feature modules (`auth`, `article`,
   `project`, `readability`, `inspo`, `comment`, `user`) → `common`. Each feature owns its zustand store.

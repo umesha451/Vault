@@ -84,8 +84,8 @@ class ProjectControllerIntegrationTest {
 	}
 
 	@Test
-	@DisplayName("DELETE /v1/projects/{id} hides the project and its articles")
-	void deleteProjectHidesItAndItsArticles() throws Exception {
+	@DisplayName("DELETE /v1/projects/{id} deletes the project and its articles")
+	void deleteProjectDeletesItAndItsArticles() throws Exception {
 		Integer projectId = createProject("Essays");
 		String article = mockMvc
 			.perform(post("/v1/articles").contentType(MediaType.APPLICATION_JSON)

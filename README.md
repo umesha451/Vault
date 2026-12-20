@@ -84,7 +84,7 @@ On macOS, Cmd stands in for Ctrl and Option for Alt.
 | POST | `/v1/auth/sign-up`, `/v1/auth/sign-in`, `/v1/auth/sign-out` | Account and session (cookie + CSRF) |
 | GET | `/v1/users/me` | Current user |
 | GET, POST | `/v1/projects` | Project tree, create project |
-| PATCH, DELETE | `/v1/projects/{id}` | Rename, delete (soft) |
+| PATCH, DELETE | `/v1/projects/{id}` | Rename, delete (permanent: its articles, Inspo, comments and uploads go too) |
 | POST | `/v1/articles` | Create article |
 | GET, PATCH, DELETE | `/v1/articles/{id}` | Read, autosave, delete (soft) |
 | POST | `/v1/inspo/pieces` | Create piece (multipart, image up to 10 MB) |

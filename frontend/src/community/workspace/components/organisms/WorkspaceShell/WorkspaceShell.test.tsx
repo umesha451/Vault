@@ -576,7 +576,9 @@ describe("WorkspaceShell", () => {
     );
     await user.click(screen.getByRole("menuitem", { name: "Delete" }));
     expect(
-      screen.getByText("Its 1 article will be deleted too.")
+      screen.getByText(
+        "Its 1 article, Inspo pieces and comments will be deleted for good. This can’t be undone."
+      )
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));

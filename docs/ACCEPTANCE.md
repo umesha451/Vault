@@ -152,7 +152,7 @@ access the code alone can't provide (hosting, backups).
 | Accessibility | WCAG 2.x AA: axe-core zero violations on every view, keyboard access, 2 px focus ring | ✅ axe (WCAG 2.1 AA) zero violations in `responsive-sweep.js`, incl. the new sign-in/sign-up pages (re-run at the end) |
 | Browsers | Latest two Chrome, Edge, Firefox, Safari — Playwright run on Chromium, Firefox and WebKit | ⬜ |
 | Responsive | Usable at 360 px wide (no horizontal scroll, all actions reachable); panels stack < 900 px | ✅ `frontend/e2e/responsive-sweep.js` at 360/390/768/899/901/1280/1440 px over sign-in, sign-up, article + readability, Inspo graph, Add to Inspo, piece tab, comments, thread, focus mode, collapsed nav: no overflow or clipped content; screenshots `design/responsive-*.png` |
-| Data | Deleting a project removes its articles, Inspo, comments and uploaded files | ⬜ (today it only hides the project) |
+| Data | Deleting a project removes its articles, Inspo, comments and uploaded files | ✅ Hard delete: foreign keys cascade (articles, pieces incl. hidden ones, links, comments, replies); `ProjectDeletingEvent` removes uploaded files after commit; a rolled-back delete keeps them; other projects untouched — `ProjectDeleteCascadeIntegrationTest` (fails if file cleanup is off), UI delete checked in Chromium (0 rows, file gone, tabs closed), dialog says it can't be undone — `design/project-delete-dialog.png` |
 | Data | Daily database backups | 🔒 hosting |
 
 ## Owner decisions still open (from the PRD)

@@ -11,6 +11,7 @@ import com.vault.project.repository.ProjectRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaDelete;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -70,6 +71,16 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 			}
 		}
 		return new ProjectTreeResponseDto(new ArrayList<>(projects.values()));
+	}
+
+	@Override
+	public int deleteProjectAndContents(Long id, Long ownerId) {
+		CriteriaBuilder builder = entityManager.getCriteriaBuilder();
+		CriteriaDelete<Project> delete = builder.createCriteriaDelete(Project.class);
+		Root<Project> project = delete.from(Project.class);
+		delete.where(builder.equal(project.get(Project_.id), id),
+				builder.equal(project.get(Project_.ownerId), ownerId));
+		return entityManager.createQuery(delete).executeUpdate();
 	}
 
 }
