@@ -347,9 +347,14 @@ async function check(page, w, name, { doAxe } = {}) {
     }
     await ctx.close();
   }
+  const cleanup = await browser.newContext({ storageState: storage });
+  const cp = await cleanup.newPage();
+  await cp.goto(BASE + "/");
+  await api(cp, "DELETE", "/v1/projects/" + project.id);
   await browser.close();
   console.log(findings.length ? findings.join("\n") : "NO FINDINGS");
 })().catch((e) => {
+  // The test project stays behind after a failure: delete "Responsive check …" by hand.
   console.error("FAILED", e.message.split("\n").slice(0, 6).join("\n"));
   console.log(findings.join("\n"));
   process.exit(1);

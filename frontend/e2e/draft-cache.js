@@ -3,7 +3,8 @@
  * connection; unsaved text restored on reload). Simulates a crash (tab closed without unload
  * handlers), going offline, offline + closed tab, a save made elsewhere (conflict), Discard
  * and sign-out. Needs the app running and psql access to the dev database to read what the
- * server stored. Creates an article "Draft check" in the project VAULT_E2E_PROJECT.
+ * server stored. Creates an article "Draft check" in the project VAULT_E2E_PROJECT and
+ * deletes it at the end.
  *   VAULT_E2E_EMAIL=… VAULT_E2E_PASSWORD=… PGPASSWORD=… node e2e/draft-cache.js
  */
 const BASE = process.env.VAULT_E2E_BASE_URL || "http://localhost:3000";
@@ -206,7 +207,8 @@ const ok = (c, m) => {
     }),
     "sign-out leaves no draft text on this browser"
   );
-  console.log("article id", id);
+  sql(`delete from article where id = ${Number(id)}`);
+  console.log("deleted test article", id);
   await b.close();
 })().catch((e) => {
   console.error(e.message);
