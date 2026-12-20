@@ -12,3 +12,10 @@ export interface ApiErrorResponse {
 export interface AcknowledgementResponse {
   results: { message: string }[];
 }
+
+/** A file the API sent as a download (Content-Disposition: attachment). */
+export interface DownloadedFile {
+  blob: Blob;
+  /** From the Content-Disposition header; null lets the browser pick a name. */
+  fileName: string | null;
+}

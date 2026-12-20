@@ -531,7 +531,13 @@ describe("WorkspaceShell", () => {
     expect(screen.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
 
     await user.keyboard("{ArrowDown}");
+    expect(
+      screen.getByRole("menuitem", { name: "Export as Markdown" })
+    ).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menuitem", { name: "Rename" })).toHaveFocus();
 
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();

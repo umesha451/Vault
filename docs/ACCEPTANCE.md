@@ -121,11 +121,17 @@ access the code alone can't provide (hosting, backups).
 ### FR-19 Font option per article (P2) ⬜
 - [ ] Serif / sans toggle per article, saved with the article and restored on reload
 
-### FR-20 Markdown export (P1) ⬜
-- [ ] Export one article as a `.md` file (title as `#` heading, headings, bold, italic, links, lists,
-      quotes converted)
-- [ ] Export a whole project as a `.zip` of `.md` files (one per article)
-- [ ] Only the owner can export — ownership test
+### FR-20 Markdown export (P1) ✅
+- [x] Export one article as a `.md` file (title as `#` heading, headings, bold, italic, links, lists,
+      quotes converted) — "Export as Markdown" in the article's ⋯ menu; `GET /v1/articles/{id}/export`;
+      `ArticleMarkdownWriterTest` (headings, marks, merged runs, nested/numbered lists, quotes, rules,
+      escaping, file names), `ArticleExportIntegrationTest.exportsArticle`, `fileDownload.test.ts`,
+      `frontend/e2e/markdown-export.js`, `design/export-menu.png`
+- [x] Export a whole project as a `.zip` of `.md` files (one per article) — project ⋯ menu;
+      `GET /v1/projects/{id}/export`; deleted articles left out, same titles get `-2`, empty project gives an
+      empty zip — `ArticleExportIntegrationTest.exportsProject`/`exportsEmptyProject`, `markdown-export.js`
+- [x] Only the owner can export — another user gets 404 on both —
+      `ArticleExportIntegrationTest.onlyOwnerCanExport`
 
 ### FR-21 Bookmarklet (P1) ⬜
 - [ ] A page in Vault shows a draggable bookmarklet link with instructions

@@ -23,6 +23,8 @@ interface Props {
   onStartRename: (projectId: number) => void;
   onRename: (projectId: number, name: string) => void;
   onCancelRename: () => void;
+  onExportProject: (projectId: number) => void;
+  onExportArticle: (articleId: number) => void;
   onDeleteProject: (project: ProjectTreeProject) => void;
   onDeleteArticle: (article: ProjectTreeArticle) => void;
 }
@@ -39,6 +41,8 @@ const ProjectTreeItem: FC<Props> = ({
   onStartRename,
   onRename,
   onCancelRename,
+  onExportProject,
+  onExportArticle,
   onDeleteProject,
   onDeleteArticle
 }) => {
@@ -97,6 +101,10 @@ const ProjectTreeItem: FC<Props> = ({
                 onSelect: () => onStartRename(project.id)
               },
               {
+                label: treeText(["exportMarkdown"]),
+                onSelect: () => onExportProject(project.id)
+              },
+              {
                 label: treeText(["delete"]),
                 onSelect: () => onDeleteProject(project),
                 isDanger: true
@@ -138,6 +146,10 @@ const ProjectTreeItem: FC<Props> = ({
                 <RowMenu
                   label={treeText(["moreActions"], { name: title })}
                   items={[
+                    {
+                      label: treeText(["exportMarkdown"]),
+                      onSelect: () => onExportArticle(article.id)
+                    },
                     {
                       label: treeText(["delete"]),
                       onSelect: () => onDeleteArticle(article),

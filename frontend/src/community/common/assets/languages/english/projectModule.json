@@ -11,6 +11,7 @@
   "tree": {
     "moreActions": "More actions for {{name}}",
     "rename": "Rename",
+    "exportMarkdown": "Export as Markdown",
     "delete": "Delete",
     "cancel": "Cancel",
     "deleteProjectTitle": "Delete “{{name}}”?",

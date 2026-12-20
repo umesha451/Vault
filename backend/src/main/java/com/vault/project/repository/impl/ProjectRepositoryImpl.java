@@ -8,6 +8,7 @@ import com.vault.project.payload.response.ProjectTreeResponseDto;
 import com.vault.project.payload.response.ProjectTreeResponseDto.ProjectTreeArticleDto;
 import com.vault.project.payload.response.ProjectTreeResponseDto.ProjectTreeProjectDto;
 import com.vault.project.repository.ProjectRepository;
+import com.vault.project.repository.projection.ProjectExportRow;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -81,6 +82,26 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 		delete.where(builder.equal(project.get(Project_.id), id),
 				builder.equal(project.get(Project_.ownerId), ownerId));
 		return entityManager.createQuery(delete).executeUpdate();
+	}
+
+	@Override
+	public List<ProjectExportRow> findProjectExport(Long id, Long ownerId) {
+		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+		CriteriaQuery<ProjectExportRow> query = criteriaBuilder.createQuery(ProjectExportRow.class);
+		Root<Project> project = query.from(Project.class);
+		Join<Project, Article> article = project.join(Project_.articles, JoinType.LEFT);
+		article.on(criteriaBuilder.isTrue(article.get(Article_.isActive)));
+
+		query
+			.select(criteriaBuilder.construct(ProjectExportRow.class, project.get(Project_.name),
+					article.get(Article_.title), article.get(Article_.contentJson)))
+			.where(criteriaBuilder.equal(project.get(Project_.id), id),
+					criteriaBuilder.equal(project.get(Project_.ownerId), ownerId),
+					criteriaBuilder.isTrue(project.get(Project_.isActive)))
+			.orderBy(criteriaBuilder.asc(article.get(Article_.createdAt)),
+					criteriaBuilder.asc(article.get(Article_.id)));
+
+		return entityManager.createQuery(query).getResultList();
 	}
 
 }

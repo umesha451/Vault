@@ -8,8 +8,15 @@ import {
 import { AxiosError } from "axios";
 
 import { articleQueryKeys } from "~community/article/api/utils/QueryKeys";
-import { AcknowledgementResponse } from "~community/common/types/CommonTypes";
+import {
+  AcknowledgementResponse,
+  DownloadedFile
+} from "~community/common/types/CommonTypes";
 import authFetch from "~community/common/utils/axiosInterceptor";
+import {
+  saveDownloadedFile,
+  toDownloadedFile
+} from "~community/common/utils/fileDownload";
 import { projectEndpoints } from "~community/project/api/utils/ApiEndpoints";
 import { projectQueryKeys } from "~community/project/api/utils/QueryKeys";
 import {
@@ -113,3 +120,23 @@ export const useDeleteProject = (
     onError
   });
 };
+
+const exportProject = async (id: number): Promise<DownloadedFile> => {
+  const response = await authFetch.get<Blob>(
+    projectEndpoints.EXPORT_PROJECT(id),
+    {
+      responseType: "blob"
+    }
+  );
+  return toDownloadedFile(response);
+};
+
+/** Downloads the project's articles as a .zip of Markdown files; the browser saves the file. */
+export const useExportProject = (
+  onError: (error: AxiosError) => void
+): UseMutationResult<DownloadedFile, AxiosError, number> =>
+  useMutation({
+    mutationFn: exportProject,
+    onSuccess: saveDownloadedFile,
+    onError
+  });

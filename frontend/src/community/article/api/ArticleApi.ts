@@ -20,8 +20,15 @@ import {
   UpdateArticleVariables,
   UpdatedArticle
 } from "~community/article/types/ArticleTypes";
-import { AcknowledgementResponse } from "~community/common/types/CommonTypes";
+import {
+  AcknowledgementResponse,
+  DownloadedFile
+} from "~community/common/types/CommonTypes";
 import authFetch from "~community/common/utils/axiosInterceptor";
+import {
+  saveDownloadedFile,
+  toDownloadedFile
+} from "~community/common/utils/fileDownload";
 import { projectQueryKeys } from "~community/project/api/utils/QueryKeys";
 
 const getArticle = async (id: number): Promise<Article> => {
@@ -135,3 +142,23 @@ export const useDeleteArticle = (
     onError
   });
 };
+
+const exportArticle = async (id: number): Promise<DownloadedFile> => {
+  const response = await authFetch.get<Blob>(
+    articleEndpoints.EXPORT_ARTICLE(id),
+    {
+      responseType: "blob"
+    }
+  );
+  return toDownloadedFile(response);
+};
+
+/** Downloads the article as a Markdown file; the browser saves the file. */
+export const useExportArticle = (
+  onError: (error: AxiosError) => void
+): UseMutationResult<DownloadedFile, AxiosError, number> =>
+  useMutation({
+    mutationFn: exportArticle,
+    onSuccess: saveDownloadedFile,
+    onError
+  });

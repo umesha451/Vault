@@ -2,8 +2,10 @@ package com.vault.article.controller.v1;
 
 import com.vault.article.payload.request.CreateArticleRequestDto;
 import com.vault.article.payload.request.UpdateArticlePatchRequestDto;
+import com.vault.article.payload.response.ExportArticleResponseDto;
 import com.vault.article.service.CreateArticleService;
 import com.vault.article.service.DeleteArticleService;
+import com.vault.article.service.ExportArticleService;
 import com.vault.article.service.GetArticleService;
 import com.vault.article.service.UpdateArticleService;
 import com.vault.common.payload.response.ResponseEntityDto;
@@ -11,6 +13,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +26,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequiredArgsConstructor
@@ -36,6 +42,8 @@ public class ArticleController {
 	private final UpdateArticleService updateArticleService;
 
 	private final DeleteArticleService deleteArticleService;
+
+	private final ExportArticleService exportArticleService;
 
 	@Operation(summary = "Create article", description = "Creates an untitled article in a project")
 	@PostMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -64,6 +72,17 @@ public class ArticleController {
 	public ResponseEntity<ResponseEntityDto> deleteArticle(@PathVariable Long id) {
 		ResponseEntityDto response = deleteArticleService.deleteArticle(id);
 		return new ResponseEntity<>(response, HttpStatus.OK);
+	}
+
+	@Operation(summary = "Export article", description = "Downloads the article as a Markdown file")
+	@GetMapping("/{id}/export")
+	public ResponseEntity<String> exportArticle(@PathVariable Long id) {
+		ExportArticleResponseDto export = exportArticleService.exportArticle(id);
+		return ResponseEntity.ok()
+			.contentType(new MediaType("text", "markdown", StandardCharsets.UTF_8))
+			.header(HttpHeaders.CONTENT_DISPOSITION,
+					ContentDisposition.attachment().filename(export.getFileName()).build().toString())
+			.body(export.getMarkdown());
 	}
 
 }

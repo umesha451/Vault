@@ -1,6 +1,9 @@
 import { FC, useState } from "react";
 
-import { useDeleteArticle } from "~community/article/api/ArticleApi";
+import {
+  useDeleteArticle,
+  useExportArticle
+} from "~community/article/api/ArticleApi";
 import { useArticleDraftStore } from "~community/article/store/articleDraftStore";
 import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import LoadingState from "~community/common/components/atoms/LoadingState/LoadingState";
@@ -14,6 +17,7 @@ import useToast from "~community/common/hooks/useToast";
 import useTranslator from "~community/common/hooks/useTranslator";
 import {
   useDeleteProject,
+  useExportProject,
   useGetProjectTree,
   useUpdateProject
 } from "~community/project/api/ProjectApi";
@@ -82,6 +86,9 @@ const ProjectTree: FC = () => {
     () => showDeletedToast("articleDeleted"),
     handleDeleteError
   );
+
+  const exportProject = useExportProject(showErrorToast);
+  const exportArticle = useExportArticle(showErrorToast);
 
   const activeArticleId =
     activeTab && activeTab.kind === TabKind.ARTICLE ? activeTab.id : null;
@@ -178,6 +185,8 @@ const ProjectTree: FC = () => {
             onStartRename={setRenamingProjectId}
             onRename={handleRename}
             onCancelRename={() => setRenamingProjectId(null)}
+            onExportProject={exportProject.mutate}
+            onExportArticle={exportArticle.mutate}
             onDeleteProject={(item) =>
               setPendingDelete({ kind: "PROJECT", project: item })
             }
