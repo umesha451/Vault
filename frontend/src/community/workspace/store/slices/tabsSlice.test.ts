@@ -105,6 +105,35 @@ describe("tabsSlice", () => {
     expect(store.getState().activeTabKey).toBeNull();
   });
 
+  it("moves a piece tab to another project, open or closed, and drops its article", () => {
+    const store = createStore();
+    const piece: WorkspaceTab = {
+      kind: TabKind.PIECE,
+      id: 7,
+      projectId: 1,
+      articleId: 3
+    };
+    store.getState().openTab(tab(1));
+    store.getState().openTab(piece);
+    store.getState().closeTab("PIECE:7");
+    store.getState().reopenLastClosedTab();
+    store.getState().closeTab("PIECE:7");
+    store.getState().openTab(piece);
+
+    store.getState().moveTabs((item) => item.kind === TabKind.PIECE, 2);
+
+    expect(store.getState().tabs).toEqual([
+      tab(1),
+      { kind: TabKind.PIECE, id: 7, projectId: 2 }
+    ]);
+    expect(store.getState().closedTabs[0].tab).toEqual({
+      kind: TabKind.PIECE,
+      id: 7,
+      projectId: 2
+    });
+    expect(store.getState().activeTabKey).toBe("PIECE:7");
+  });
+
   it("does nothing when there is no closed tab", () => {
     const store = createStore();
     store.getState().openTab(tab(1));

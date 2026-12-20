@@ -8,4 +8,7 @@ public interface InspoLinkRepository {
 	 */
 	boolean isLinkable(Long articleId, Long pieceId, Long ownerId);
 
+	/** Removes every graph link of the piece with one statement; returns how many. */
+	int deleteLinksOfPiece(Long pieceId);
+
 }

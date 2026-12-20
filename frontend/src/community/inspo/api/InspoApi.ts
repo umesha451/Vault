@@ -24,7 +24,10 @@ import {
   InspoGraphParams,
   InspoGraphResponse,
   InspoPiece,
-  LinkPreview
+  LinkPreview,
+  UpdateInspoPieceResponse,
+  UpdateInspoPieceVariables,
+  UpdatedInspoPiece
 } from "~community/inspo/types/InspoTypes";
 
 const getInspoGraph = async ({
@@ -156,6 +159,41 @@ export const useCreateInspoLink = (
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: inspoQueryKeys.GRAPHS });
       onSuccess();
+    },
+    onError
+  });
+};
+
+const updateInspoPiece = async ({
+  id,
+  projectId
+}: UpdateInspoPieceVariables): Promise<UpdatedInspoPiece> => {
+  const response = await authFetch.patch<UpdateInspoPieceResponse>(
+    inspoEndpoints.UPDATE_INSPO_PIECE(id),
+    { projectId }
+  );
+  return response.data.results[0];
+};
+
+/** Moves a piece to another project; the server drops its links to the old project's articles. */
+export const useUpdateInspoPiece = (
+  onSuccess: (piece: UpdatedInspoPiece) => void,
+  onError: (error: AxiosError) => void
+): UseMutationResult<
+  UpdatedInspoPiece,
+  AxiosError,
+  UpdateInspoPieceVariables
+> => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateInspoPiece,
+    onSuccess: async (piece) => {
+      await queryClient.invalidateQueries({ queryKey: inspoQueryKeys.GRAPHS });
+      await queryClient.invalidateQueries({
+        queryKey: inspoQueryKeys.PIECE(piece.id)
+      });
+      onSuccess(piece);
     },
     onError
   });

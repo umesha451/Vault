@@ -57,6 +57,15 @@
     "deleteDescription": "It will be removed from every article's graph.",
     "deleted": "Piece deleted",
     "loadFailed": "This piece could not be opened.",
-    "closeTab": "Close tab"
+    "closeTab": "Close tab",
+    "moveToProject": "Move to project",
+    "move": {
+      "title": "Move “{{title}}”",
+      "description": "Its comments move with it. Links to articles in this project are removed.",
+      "project": "Project",
+      "cancel": "Cancel",
+      "confirm": "Move",
+      "moved": "Moved to {{name}}"
+    }
   }
 }

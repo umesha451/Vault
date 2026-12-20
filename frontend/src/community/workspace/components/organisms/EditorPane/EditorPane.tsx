@@ -1,12 +1,16 @@
 import { FC } from "react";
 
+import { useQueryClient } from "@tanstack/react-query";
+
 import ArticleEditor from "~community/article/components/organisms/ArticleEditor/ArticleEditor";
+import { commentQueryKeys } from "~community/comment/api/utils/QueryKeys";
 import PieceComments from "~community/comment/components/organisms/PieceComments/PieceComments";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
 import InspoPieceView from "~community/inspo/components/organisms/InspoPieceView/InspoPieceView";
+import { useGetProjectTree } from "~community/project/api/ProjectApi";
 import EditorEmptyState from "~community/workspace/components/molecules/EditorEmptyState/EditorEmptyState";
 import ArticleTabStatus from "~community/workspace/components/organisms/ArticleTabStatus/ArticleTabStatus";
 import TabBar from "~community/workspace/components/organisms/TabBar/TabBar";
@@ -34,6 +38,9 @@ const EditorPane: FC = () => {
   const closeTab = useCloseTab();
   const insertPiece = useInsertPiece();
   const forgetTabs = useWorkspaceStore((state) => state.forgetTabs);
+  const moveTabs = useWorkspaceStore((state) => state.moveTabs);
+  const queryClient = useQueryClient();
+  const { data: projectTree } = useGetProjectTree();
   const activeTab = useActiveTab();
   const isArticleTab = activeTab && activeTab.kind === TabKind.ARTICLE;
 
@@ -47,18 +54,27 @@ const EditorPane: FC = () => {
     const key = getTabKey(tab);
     if (tab.kind === TabKind.PIECE) {
       const articleId = tab.articleId;
+      const isThisPiece = (item: WorkspaceTab): boolean =>
+        item.kind === TabKind.PIECE && item.id === tab.id;
+      const moveTargets = projectTree
+        ? projectTree.projects
+            .filter((project) => project.id !== tab.projectId)
+            .map((project) => ({ id: project.id, name: project.name }))
+        : [];
+      const handlePieceMoved = (projectId: number): void => {
+        moveTabs(isThisPiece, projectId);
+        queryClient.invalidateQueries({ queryKey: commentQueryKeys.ALL });
+      };
       return (
         <InspoPieceView
           key={key}
           pieceId={tab.id}
           canInsert={Boolean(articleId)}
           onInsert={(piece) => articleId && insertPiece(piece, articleId)}
-          onDelete={() =>
-            forgetTabs(
-              (item) => item.kind === TabKind.PIECE && item.id === tab.id
-            )
-          }
+          onDelete={() => forgetTabs(isThisPiece)}
           onCloseTab={() => closeTab(key)}
+          moveTargets={moveTargets}
+          onMoved={handlePieceMoved}
           commentSection={
             <PieceComments pieceId={tab.id} projectId={tab.projectId} />
           }

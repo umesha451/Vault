@@ -2,6 +2,9 @@ package com.vault.inspo.repository.impl;
 
 import com.vault.article.model.Article;
 import com.vault.article.model.Article_;
+import com.vault.inspo.model.InspoLink;
+import com.vault.inspo.model.InspoLinkId_;
+import com.vault.inspo.model.InspoLink_;
 import com.vault.inspo.model.InspoPiece;
 import com.vault.inspo.model.InspoPiece_;
 import com.vault.inspo.repository.InspoLinkRepository;
@@ -9,6 +12,7 @@ import com.vault.project.model.Project;
 import com.vault.project.model.Project_;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaDelete;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Root;
@@ -39,6 +43,15 @@ public class InspoLinkRepositoryImpl implements InspoLinkRepository {
 					criteriaBuilder.equal(project.get(Project_.ownerId), ownerId));
 
 		return entityManager.createQuery(query).getSingleResult() > 0;
+	}
+
+	@Override
+	public int deleteLinksOfPiece(Long pieceId) {
+		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+		CriteriaDelete<InspoLink> delete = criteriaBuilder.createCriteriaDelete(InspoLink.class);
+		Root<InspoLink> link = delete.from(InspoLink.class);
+		delete.where(criteriaBuilder.equal(link.get(InspoLink_.id).get(InspoLinkId_.pieceId), pieceId));
+		return entityManager.createQuery(delete).executeUpdate();
 	}
 
 }

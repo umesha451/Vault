@@ -10,9 +10,16 @@ import useTranslator from "~community/common/hooks/useTranslator";
 import {
   getInspoPieceImageUrl,
   useDeleteInspoPiece,
-  useGetInspoPiece
+  useGetInspoPiece,
+  useUpdateInspoPiece
 } from "~community/inspo/api/InspoApi";
-import { InspoPiece, InspoPieceType } from "~community/inspo/types/InspoTypes";
+import MovePieceDialog from "~community/inspo/components/molecules/MovePieceDialog/MovePieceDialog";
+import {
+  InspoMoveTarget,
+  InspoPiece,
+  InspoPieceType,
+  UpdatedInspoPiece
+} from "~community/inspo/types/InspoTypes";
 import {
   getSourceHost,
   getYouTubeVideoId
@@ -26,6 +33,10 @@ interface Props {
   /** Called before the delete request, so the tab can close first. */
   onDelete: () => void;
   onCloseTab: () => void;
+  /** Projects the piece can move to: every project of the user except its own. */
+  moveTargets: InspoMoveTarget[];
+  /** Called after the move, so the tab can follow the piece to its new project. */
+  onMoved: (projectId: number) => void;
   /** Rendered under the actions: the piece's comments (from the comment module). */
   commentSection: ReactNode;
 }
@@ -40,6 +51,8 @@ const InspoPieceView: FC<Props> = ({
   onInsert,
   onDelete,
   onCloseTab,
+  moveTargets,
+  onMoved,
   commentSection
 }) => {
   const translateText = useTranslator("inspoModule", "piece");
@@ -48,6 +61,26 @@ const InspoPieceView: FC<Props> = ({
   const { setToastMessage } = useToast();
   const { data: piece, isError } = useGetInspoPiece(pieceId);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [moveTarget, setMoveTarget] = useState<InspoMoveTarget | null>(null);
+  const [isMoving, setIsMoving] = useState(false);
+
+  const handleMoved = (moved: UpdatedInspoPiece): void => {
+    setIsMoving(false);
+    onMoved(moved.projectId);
+    if (moveTarget) {
+      setToastMessage({
+        toastType: ToastType.SUCCESS,
+        title: translateText(["move", "moved"], { name: moveTarget.name })
+      });
+    }
+  };
+
+  const updatePiece = useUpdateInspoPiece(handleMoved, showErrorToast);
+
+  const handleMove = (target: InspoMoveTarget): void => {
+    setMoveTarget(target);
+    updatePiece.mutate({ id: pieceId, projectId: target.id });
+  };
 
   const deletePiece = useDeleteInspoPiece(() => {
     setToastMessage({
@@ -104,6 +137,14 @@ const InspoPieceView: FC<Props> = ({
         <RowMenu
           label={translateText(["moreActions"], { title: piece.title })}
           items={[
+            ...(moveTargets.length > 0
+              ? [
+                  {
+                    label: translateText(["moveToProject"]),
+                    onSelect: () => setIsMoving(true)
+                  }
+                ]
+              : []),
             {
               label: translateText(["delete"]),
               onSelect: () => setIsConfirmingDelete(true),
@@ -169,6 +210,18 @@ const InspoPieceView: FC<Props> = ({
       </div>
 
       {commentSection}
+
+      {moveTargets.length > 0 && (
+        <MovePieceDialog
+          key={piece.projectId}
+          isOpen={isMoving}
+          pieceTitle={piece.title}
+          targets={moveTargets}
+          isPending={updatePiece.isPending}
+          onMove={handleMove}
+          onClose={() => setIsMoving(false)}
+        />
+      )}
 
       <ConfirmDialog
         content={

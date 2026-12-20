@@ -7,6 +7,8 @@ export const inspoEndpoints = {
     `${moduleAPIPath.INSPO}/pieces/${id}`,
   GET_INSPO_PIECE_IMAGE: (id: number): string =>
     `${moduleAPIPath.INSPO}/pieces/${id}/image`,
+  UPDATE_INSPO_PIECE: (id: number): string =>
+    `${moduleAPIPath.INSPO}/pieces/${id}`,
   DELETE_INSPO_PIECE: (id: number): string =>
     `${moduleAPIPath.INSPO}/pieces/${id}`,
   CREATE_INSPO_LINK: `${moduleAPIPath.INSPO}/links`,

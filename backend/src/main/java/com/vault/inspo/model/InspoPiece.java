@@ -78,6 +78,11 @@ public class InspoPiece {
 		return piece;
 	}
 
+	/** Moves the piece to another project; its graph links must be removed first. */
+	public void moveTo(Project project) {
+		this.project = project;
+	}
+
 	public boolean hasImage() {
 		return fileKey != null;
 	}

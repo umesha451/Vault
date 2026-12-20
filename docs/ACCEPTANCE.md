@@ -139,10 +139,14 @@ access the code alone can't provide (hosting, backups).
 - [ ] A confirmation toast offers Undo and Change project
 - [ ] Works only for a signed-in user; does nothing harmful on pages with odd titles/selections
 
-### FR-22 Move an Inspo piece (P1) ⬜
-- [ ] Piece tab offers "Move to project"; the piece, its comments and its graph links follow the move
-      (links to articles of the old project are removed)
-- [ ] Only to a project the user owns — ownership test
+### FR-22 Move an Inspo piece (P1) ✅
+- [x] Piece tab offers "Move to project"; the piece, its comments and its graph links follow the move
+      (links to articles of the old project are removed) — `PATCH /v1/inspo/pieces/{id}`;
+      `InspoPieceMoveIntegrationTest.movesPiece` / `sameProjectKeepsLinks`; `tabsSlice.test.ts` (tab follows
+      the piece); `e2e/move-piece.js` (9 checks; `design/move-piece.png`)
+- [x] Only to a project the user owns — ownership test: `InspoPieceMoveIntegrationTest.onlyToOwnProject`
+      (another user's project → 404 `PROJECT_ERROR_PROJECT_NOT_FOUND`, another user's piece → 404, nothing
+      moves); `projectIsRequired` (400)
 
 ## Non-functional requirements
 

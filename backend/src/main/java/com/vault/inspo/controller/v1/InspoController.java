@@ -3,6 +3,7 @@ package com.vault.inspo.controller.v1;
 import com.vault.common.payload.response.ResponseEntityDto;
 import com.vault.inspo.payload.request.CreateInspoLinkRequestDto;
 import com.vault.inspo.payload.request.CreateInspoPieceRequestDto;
+import com.vault.inspo.payload.request.UpdateInspoPiecePatchRequestDto;
 import com.vault.inspo.payload.response.InspoPieceImageResponseDto;
 import com.vault.inspo.service.CreateInspoLinkService;
 import com.vault.inspo.service.CreateInspoPieceService;
@@ -11,6 +12,7 @@ import com.vault.inspo.service.GetInspoGraphService;
 import com.vault.inspo.service.GetInspoPieceImageService;
 import com.vault.inspo.service.GetInspoPieceService;
 import com.vault.inspo.service.GetLinkPreviewService;
+import com.vault.inspo.service.UpdateInspoPieceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,6 +26,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -53,6 +56,8 @@ public class InspoController {
 
 	private final GetLinkPreviewService getLinkPreviewService;
 
+	private final UpdateInspoPieceService updateInspoPieceService;
+
 	@Operation(summary = "Create piece", description = "Adds an excerpt, image, YouTube video or link (multipart)")
 	@PostMapping(value = "/pieces", consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
@@ -79,6 +84,15 @@ public class InspoController {
 			.header(HttpHeaders.CONTENT_DISPOSITION, "inline")
 			.cacheControl(CacheControl.noCache().cachePrivate())
 			.body(image.getResource());
+	}
+
+	@Operation(summary = "Move piece",
+			description = "Moves a piece to another project; its comments follow and its graph links are removed")
+	@PatchMapping(value = "/pieces/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<ResponseEntityDto> updateInspoPiece(@PathVariable Long id,
+			@Valid @RequestBody UpdateInspoPiecePatchRequestDto requestDto) {
+		ResponseEntityDto response = updateInspoPieceService.updateInspoPiece(id, requestDto);
+		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	@Operation(summary = "Delete piece", description = "Soft deletes a piece")

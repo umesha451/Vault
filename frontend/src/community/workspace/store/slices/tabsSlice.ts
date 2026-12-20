@@ -26,6 +26,11 @@ export interface TabsSlice {
   reopenLastClosedTab: () => void;
   /** Drops matching tabs from the open and closed lists (their item was deleted). */
   forgetTabs: (shouldForget: (tab: WorkspaceTab) => boolean) => void;
+  /** Points matching tabs at another project; a piece tab loses the article it came from. */
+  moveTabs: (
+    shouldMove: (tab: WorkspaceTab) => boolean,
+    projectId: number
+  ) => void;
 }
 
 export const getTabKey = (tab: WorkspaceTab): string => `${tab.kind}:${tab.id}`;
@@ -111,6 +116,19 @@ export const createTabsSlice: StateCreator<TabsSlice> = (set) => ({
         tabs,
         closedTabs,
         activeTabKey: neighbour ? getTabKey(neighbour) : null
+      };
+    }),
+
+  moveTabs: (shouldMove, projectId) =>
+    set((state) => {
+      const move = (tab: WorkspaceTab): WorkspaceTab =>
+        shouldMove(tab) ? { kind: tab.kind, id: tab.id, projectId } : tab;
+      return {
+        tabs: state.tabs.map(move),
+        closedTabs: state.closedTabs.map((closed) => ({
+          tab: move(closed.tab),
+          index: closed.index
+        }))
       };
     })
 });

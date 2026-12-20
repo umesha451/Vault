@@ -65,6 +65,26 @@ export interface CreateInspoPieceResponse {
   results: CreatedInspoPiece[];
 }
 
+export interface UpdateInspoPieceVariables {
+  id: number;
+  projectId: number;
+}
+
+export interface UpdatedInspoPiece {
+  id: number;
+  projectId: number;
+}
+
+export interface UpdateInspoPieceResponse {
+  results: UpdatedInspoPiece[];
+}
+
+/** A project a piece can be moved to. */
+export interface InspoMoveTarget {
+  id: number;
+  name: string;
+}
+
 export interface CreateInspoLinkPayload {
   articleId: number;
   pieceId: number;
