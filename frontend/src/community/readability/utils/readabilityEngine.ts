@@ -1,5 +1,6 @@
 import {
   BE_VERBS,
+  BLOCK_CACHE_SIZE,
   HARD_GRADE,
   IRREGULAR_PARTICIPLES,
   MIN_WORDS_TO_FLAG,
@@ -157,6 +158,80 @@ const ISSUE_ORDER = [
   IssueKind.PASSIVE
 ];
 
+/** What one text block contributes, with offsets relative to the block's start. */
+interface BlockAnalysis {
+  words: number;
+  letters: number;
+  sentences: number;
+  findings: Record<IssueKind, Finding[]>;
+}
+
+const analyzeBlock = (text: string): BlockAnalysis => {
+  const findings: Record<IssueKind, Finding[]> = {
+    [IssueKind.VERY_HARD]: [],
+    [IssueKind.HARD]: [],
+    [IssueKind.SIMPLER_WORD]: [],
+    [IssueKind.ADVERB]: [],
+    [IssueKind.PASSIVE]: []
+  };
+  const sentences = splitSentences(text);
+  let words = 0;
+  let letters = 0;
+
+  for (const sentence of sentences) {
+    const wordCount = sentence.words.length;
+    const sentenceLetters = sentence.words.reduce(
+      (sum, word) => sum + word.letters,
+      0
+    );
+    words += wordCount;
+    letters += sentenceLetters;
+
+    if (wordCount < MIN_WORDS_TO_FLAG) continue;
+    const grade = getAri(sentenceLetters, wordCount, 1);
+    const range = { from: sentence.start, to: sentence.end };
+    const opening = getOpening(text, sentence);
+    if (grade >= VERY_HARD_GRADE) {
+      findings[IssueKind.VERY_HARD].push({
+        ...range,
+        example: { kind: IssueKind.VERY_HARD, opening, wordCount }
+      });
+    } else if (grade >= HARD_GRADE) {
+      findings[IssueKind.HARD].push({
+        ...range,
+        example: { kind: IssueKind.HARD, opening }
+      });
+    }
+  }
+
+  if (sentences.length > 0) {
+    findings[IssueKind.ADVERB].push(
+      ...findAdverbs(
+        sentences.flatMap((sentence) => sentence.words),
+        0
+      )
+    );
+    findings[IssueKind.SIMPLER_WORD].push(...findSimplerWords(text, 0));
+    findings[IssueKind.PASSIVE].push(...findPassives(text, 0));
+  }
+  return { words, letters, sentences: sentences.length, findings };
+};
+
+/**
+ * Block results by text. Typing changes one block, so the others come from here and
+ * only their positions move. Cleared when it grows past BLOCK_CACHE_SIZE entries.
+ */
+const blockCache = new Map<string, BlockAnalysis>();
+
+const getBlockAnalysis = (text: string): BlockAnalysis => {
+  const cached = blockCache.get(text);
+  if (cached) return cached;
+  if (blockCache.size >= BLOCK_CACHE_SIZE) blockCache.clear();
+  const analysis = analyzeBlock(text);
+  blockCache.set(text, analysis);
+  return analysis;
+};
+
 export const analyzeReadability = (
   blocks: TextBlock[]
 ): ReadabilityAnalysis => {
@@ -173,46 +248,21 @@ export const analyzeReadability = (
   let paragraphs = 0;
 
   for (const block of blocks) {
-    const sentences = splitSentences(block.text);
-    if (sentences.length === 0) continue;
+    const analysis = getBlockAnalysis(block.text);
+    if (analysis.sentences === 0) continue;
     paragraphs += 1;
-
-    for (const sentence of sentences) {
-      const wordCount = sentence.words.length;
-      const letters = sentence.words.reduce(
-        (sum, word) => sum + word.letters,
-        0
-      );
-      totalWords += wordCount;
-      totalLetters += letters;
-      totalSentences += 1;
-
-      if (wordCount < MIN_WORDS_TO_FLAG) continue;
-      const grade = getAri(letters, wordCount, 1);
-      const range = {
-        from: block.pos + sentence.start,
-        to: block.pos + sentence.end
-      };
-      const opening = getOpening(block.text, sentence);
-      if (grade >= VERY_HARD_GRADE) {
-        findings[IssueKind.VERY_HARD].push({
-          ...range,
-          example: { kind: IssueKind.VERY_HARD, opening, wordCount }
-        });
-      } else if (grade >= HARD_GRADE) {
-        findings[IssueKind.HARD].push({
-          ...range,
-          example: { kind: IssueKind.HARD, opening }
+    totalWords += analysis.words;
+    totalLetters += analysis.letters;
+    totalSentences += analysis.sentences;
+    for (const kind of ISSUE_ORDER) {
+      for (const finding of analysis.findings[kind]) {
+        findings[kind].push({
+          from: block.pos + finding.from,
+          to: block.pos + finding.to,
+          example: finding.example
         });
       }
     }
-
-    const words = sentences.flatMap((sentence) => sentence.words);
-    findings[IssueKind.ADVERB].push(...findAdverbs(words, block.pos));
-    findings[IssueKind.SIMPLER_WORD].push(
-      ...findSimplerWords(block.text, block.pos)
-    );
-    findings[IssueKind.PASSIVE].push(...findPassives(block.text, block.pos));
   }
 
   const issues: IssueSummary[] = ISSUE_ORDER.map((kind) => {

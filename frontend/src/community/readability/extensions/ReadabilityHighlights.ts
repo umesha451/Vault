@@ -3,6 +3,7 @@ import { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 
+import { READABILITY_REPORT_DELAY_MS } from "~community/readability/constants/readabilityConstants";
 import {
   IssueKind,
   ReadabilityReport,
@@ -68,7 +69,7 @@ const ReadabilityHighlights = Extension.create<ReadabilityHighlightsOptions>({
   name: "readabilityHighlights",
 
   addOptions() {
-    return { onReport: () => {}, reportDelayMs: 300 };
+    return { onReport: () => {}, reportDelayMs: READABILITY_REPORT_DELAY_MS };
   },
 
   addProseMirrorPlugins() {

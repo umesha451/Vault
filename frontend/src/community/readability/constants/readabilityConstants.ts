@@ -1,3 +1,12 @@
+/**
+ * The panel's report waits for a pause this long after the last edit. Highlights in the
+ * text update on every keystroke. Kept under the PRD budget of 300 ms after a pause.
+ */
+export const READABILITY_REPORT_DELAY_MS = 200;
+
+/** Text blocks whose analysis is kept between keystrokes (a long article has a few hundred). */
+export const BLOCK_CACHE_SIZE = 2000;
+
 /** A sentence at or above this grade is "hard to read". */
 export const HARD_GRADE = 10;
 
