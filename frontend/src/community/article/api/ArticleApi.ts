@@ -100,6 +100,8 @@ export const useUpdateArticle = (
     // local draft, says "Not saved", and retries on its own and when back online.
     networkMode: "always",
     onSuccess: async (updated, { id, payload }) => {
+      // The font comes only from the request that changed it (in ...payload): an autosave
+      // answered after a font change must not put the old font back.
       queryClient.setQueryData<Article>(
         articleQueryKeys.DETAIL(id),
         (cached) =>
@@ -107,7 +109,6 @@ export const useUpdateArticle = (
             ...cached,
             ...payload,
             title: updated.title,
-            font: updated.font,
             updatedAt: updated.updatedAt
           }
       );

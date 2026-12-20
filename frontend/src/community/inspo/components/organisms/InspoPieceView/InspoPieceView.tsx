@@ -213,7 +213,7 @@ const InspoPieceView: FC<Props> = ({
 
       {moveTargets.length > 0 && (
         <MovePieceDialog
-          key={piece.projectId}
+          key={`${piece.projectId}:${moveTargets.map((target) => target.id).join(",")}`}
           isOpen={isMoving}
           pieceTitle={piece.title}
           targets={moveTargets}
