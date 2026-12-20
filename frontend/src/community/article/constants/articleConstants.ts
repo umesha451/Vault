@@ -2,6 +2,17 @@ import { LinkOptions } from "@tiptap/extension-link";
 
 /** Wait this long after the last keystroke before saving. */
 export const AUTOSAVE_DELAY_MS = 1000;
+/** The local draft is written at most this long after a keystroke (PRD: ≤ 2 s may be lost). */
+export const DRAFT_WRITE_INTERVAL_MS = 300;
+/** A failed save is retried after this long, and again when the browser is back online. */
+export const AUTOSAVE_RETRY_MS = 5000;
+/**
+ * An autosave request that has not answered by then counts as failed, so a dropped
+ * connection cannot hold the queue forever; it is retried like any failed save.
+ */
+export const AUTOSAVE_TIMEOUT_MS = 10000;
+/** localStorage key of the draft cache. */
+export const ARTICLE_DRAFT_STORAGE_KEY = "vault-article-drafts";
 
 /** How often "Saved · 2 min ago" is refreshed. */
 export const SAVE_STATUS_REFRESH_MS = 30000;

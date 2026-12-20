@@ -9,6 +9,7 @@ import { AxiosError } from "axios";
 
 import { articleEndpoints } from "~community/article/api/utils/ApiEndpoints";
 import { articleQueryKeys } from "~community/article/api/utils/QueryKeys";
+import { AUTOSAVE_TIMEOUT_MS } from "~community/article/constants/articleConstants";
 import {
   Article,
   CreateArticlePayload,
@@ -70,7 +71,8 @@ const updateArticle = async ({
 }: UpdateArticleVariables): Promise<UpdatedArticle> => {
   const response = await authFetch.patch<UpdateArticleResponse>(
     articleEndpoints.UPDATE_ARTICLE(id),
-    payload
+    payload,
+    { timeout: AUTOSAVE_TIMEOUT_MS }
   );
   return response.data.results[0];
 };
@@ -87,6 +89,9 @@ export const useUpdateArticle = (
 
   return useMutation({
     mutationFn: updateArticle,
+    // Fail fast when offline instead of pausing: useArticleAutosave keeps the text in the
+    // local draft, says "Not saved", and retries on its own and when back online.
+    networkMode: "always",
     onSuccess: async (updated, { id, payload }) => {
       queryClient.setQueryData<Article>(
         articleQueryKeys.DETAIL(id),

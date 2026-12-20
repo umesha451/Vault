@@ -1,6 +1,7 @@
 import { FC, useState } from "react";
 
 import { useDeleteArticle } from "~community/article/api/ArticleApi";
+import { useArticleDraftStore } from "~community/article/store/articleDraftStore";
 import { getArticleDisplayTitle } from "~community/article/utils/articleUtils";
 import LoadingState from "~community/common/components/atoms/LoadingState/LoadingState";
 import ErrorState from "~community/common/components/molecules/ErrorState/ErrorState";
@@ -76,6 +77,7 @@ const ProjectTree: FC = () => {
     () => showDeletedToast("projectDeleted"),
     handleDeleteError
   );
+  const removeDraft = useArticleDraftStore((state) => state.removeDraft);
   const deleteArticle = useDeleteArticle(
     () => showDeletedToast("articleDeleted"),
     handleDeleteError
@@ -99,13 +101,21 @@ const ProjectTree: FC = () => {
     if (!pendingDelete) return;
     if (pendingDelete.kind === "PROJECT") {
       const projectId = pendingDelete.project.id;
+      const articleIds = pendingDelete.project.articles.map(
+        (article) => article.id
+      );
       forgetTabs((tab) => tab.projectId === projectId);
-      deleteProject.mutate(projectId);
+      // Closing a tab writes its draft one last time, so drafts go once the delete is done.
+      deleteProject.mutate(projectId, {
+        onSuccess: () => articleIds.forEach(removeDraft)
+      });
       return;
     }
     const articleId = pendingDelete.article.id;
     forgetTabs((tab) => tab.kind === TabKind.ARTICLE && tab.id === articleId);
-    deleteArticle.mutate(articleId);
+    deleteArticle.mutate(articleId, {
+      onSuccess: () => removeDraft(articleId)
+    });
   };
 
   const getDialogContent = (): ConfirmDialogContent | null => {

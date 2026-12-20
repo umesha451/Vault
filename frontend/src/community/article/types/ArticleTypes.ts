@@ -48,3 +48,16 @@ export interface UpdatedArticle {
 export interface UpdateArticleResponse {
   results: UpdatedArticle[];
 }
+
+/**
+ * Edits kept in this browser until the server confirms them, so a crash, a closed tab or a
+ * lost connection does not lose text. Only the fields that changed are present.
+ */
+export interface ArticleDraft {
+  title?: string;
+  contentJson?: JSONContent;
+  /** The server's updatedAt the draft builds on. */
+  baseUpdatedAt: string;
+  /** When the draft last changed (ISO). */
+  changedAt: string;
+}

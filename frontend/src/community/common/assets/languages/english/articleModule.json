@@ -8,6 +8,14 @@
     "loadFailed": "This article could not be opened.",
     "closeTab": "Close tab"
   },
+  "draft": {
+    "restoredTitle": "Unsaved changes restored",
+    "restoredDescription": "Kept on this device {{time}} and now saving.",
+    "discard": "Discard",
+    "conflictTitle": "Unsaved changes from {{time}} found",
+    "conflictDescription": "This article was saved elsewhere since. Restore them to replace that version.",
+    "restore": "Restore"
+  },
   "toolbar": {
     "label": "Formatting",
     "heading": "Heading",
@@ -36,7 +44,7 @@
   },
   "saveStatus": {
     "saving": "Saving…",
-    "notSaved": "Not saved",
+    "notSaved": "Not saved · kept on this device",
     "saved": "Saved · {{time}}",
     "justNow": "just now"
   }

@@ -1,5 +1,6 @@
 import { FC, useEffect } from "react";
 
+import { useArticleDraftStore } from "~community/article/store/articleDraftStore";
 import EditorPane from "~community/workspace/components/organisms/EditorPane/EditorPane";
 import LeftNav from "~community/workspace/components/organisms/LeftNav/LeftNav";
 import SidePanel from "~community/workspace/components/organisms/SidePanel/SidePanel";
@@ -12,8 +13,10 @@ const WorkspaceShell: FC = () => {
   const isSidePanelOpen = useWorkspaceStore((state) => state.isSidePanelOpen);
   useWorkspaceShortcuts();
 
-  // Restore open tabs and layout from the last visit (client only).
+  // Restore unsaved drafts, then open tabs and layout from the last visit (client only).
+  // Drafts first, so they are there when the editors open.
   useEffect(() => {
+    useArticleDraftStore.persist.rehydrate();
     useWorkspaceStore.persist.rehydrate();
   }, []);
 

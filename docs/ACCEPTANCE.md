@@ -144,7 +144,7 @@ access the code alone can't provide (hosting, backups).
 | --- | --- | --- |
 | Performance | Readability results ≤ 300 ms after a pause for a 3,000-word article — benchmark test | ⬜ |
 | Performance | Workspace loads in < 2 s; typing latency < 50 ms — Playwright timing check | ⬜ |
-| Reliability | Unsaved text is kept in a local draft cache and restored on reload after a crash or lost connection | ⬜ |
+| Reliability | Unsaved text is kept in a local draft cache and restored on reload after a crash or lost connection | ✅ Draft written to localStorage ≤ 300 ms after typing and cleared once the server confirms the save; failed saves retry every 5 s and on reconnect (10 s request timeout, works offline); on reload the draft is restored with a Discard toast, or — if the article was saved elsewhere since — kept aside with a Restore toast; drafts cleared on sign-out and on article/project delete. `useArticleAutosave.test.tsx` (8 tests, mutation-checked), `articleUtils.test.ts`, `frontend/e2e/draft-cache.js` (16 checks: crash, offline, offline + closed tab, conflict, discard, sign-out), screenshots `design/draft-*.png` |
 | Security | Passwords bcrypt-hashed; every call checks ownership; uploads type- and size-checked | ✅ `AuthControllerIntegrationTest`, `OwnershipIntegrationTest`, `InspoControllerIntegrationTest` |
 | Security | HTTPS only in production | 🔒 hosting |
 | Privacy | Article text never sent to third parties; previews fetch only title and source | ✅ FR-5 (plain GET of the link, nothing else sent) |

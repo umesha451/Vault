@@ -9,19 +9,53 @@ import {
 } from "react";
 
 import { Placeholder } from "@tiptap/extensions";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, JSONContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { DateTime } from "luxon";
 
 import FormattingToolbar from "~community/article/components/organisms/FormattingToolbar/FormattingToolbar";
 import { ARTICLE_LINK_OPTIONS } from "~community/article/constants/articleConstants";
+import { DraftResolution } from "~community/article/enums/DraftResolution";
 import useArticleAutosave from "~community/article/hooks/useArticleAutosave";
+import { useArticleDraftStore } from "~community/article/store/articleDraftStore";
 import { useArticleStore } from "~community/article/store/articleStore";
-import { Article } from "~community/article/types/ArticleTypes";
+import { Article, ArticleDraft } from "~community/article/types/ArticleTypes";
+import {
+  getDraftChanges,
+  resolveArticleDraft
+} from "~community/article/utils/articleUtils";
 import ArticleComments from "~community/comment/components/organisms/ArticleComments/ArticleComments";
 import useCommentEditorSupport from "~community/comment/hooks/useCommentEditorSupport";
+import { ToastType } from "~community/common/enums/ToastType";
+import useToast from "~community/common/hooks/useToast";
 import useTranslator from "~community/common/hooks/useTranslator";
 import ReadabilityHighlights from "~community/readability/extensions/ReadabilityHighlights";
 import { useReadabilityStore } from "~community/readability/store/readabilityStore";
+
+interface DraftRecovery {
+  resolution: DraftResolution;
+  draft: ArticleDraft | null;
+  initialTitle: string;
+  initialContent: JSONContent | null;
+}
+
+/** Decides once, when the article opens, whether a local draft goes back in. */
+const getDraftRecovery = (article: Article): DraftRecovery => {
+  const stored = useArticleDraftStore.getState().draftsByArticleId[article.id];
+  const draft = stored ? stored : null;
+  const resolution = resolveArticleDraft(article, draft);
+  const isRestored = draft !== null && resolution === DraftResolution.RESTORE;
+  return {
+    resolution,
+    draft,
+    initialTitle:
+      isRestored && typeof draft.title === "string"
+        ? draft.title
+        : article.title,
+    initialContent:
+      isRestored && draft.contentJson ? draft.contentJson : article.contentJson
+  };
+};
 
 interface Props {
   article: Article;
@@ -32,9 +66,14 @@ interface Props {
 /** Title + TipTap body. Created once per article, so autosave never resets it. */
 const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
   const translateText = useTranslator("articleModule", "editor");
-  const [title, setTitle] = useState(article.title);
+  const draftText = useTranslator("articleModule", "draft");
+  const { setToastMessage } = useToast();
+  const [recovery] = useState(() => getDraftRecovery(article));
+  const [title, setTitle] = useState(recovery.initialTitle);
   const titleRef = useRef<HTMLTextAreaElement>(null);
-  const { scheduleSave } = useArticleAutosave(article.id);
+  const { scheduleSave } = useArticleAutosave(article.id, article.updatedAt);
+  const removeDraft = useArticleDraftStore((state) => state.removeDraft);
+  const hasRecoveredRef = useRef(false);
   const setReadabilityReport = useReadabilityStore(
     (state) => state.setReadabilityReport
   );
@@ -56,7 +95,7 @@ const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
         onReport: (report) => setReadabilityReport(article.id, report)
       })
     ],
-    content: article.contentJson,
+    content: recovery.initialContent,
     immediatelyRender: false,
     editorProps: {
       attributes: {
@@ -77,6 +116,62 @@ const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
     editor.chain().focus("end").insertContent(pendingInsert).run();
     clearInsert(article.id);
   }, [editor, pendingInsert, clearInsert, article.id]);
+
+  // Put the editor back to a given title and body and save it.
+  const applyVersion = (
+    nextTitle: string,
+    content: JSONContent | null
+  ): void => {
+    if (!editor) return;
+    setTitle(nextTitle);
+    if (content) editor.commands.setContent(content, { emitUpdate: false });
+    else editor.commands.clearContent(false);
+    scheduleSave({ title: nextTitle, contentJson: editor.getJSON() });
+  };
+
+  // A draft from an earlier visit: save what was restored, or offer it when the article
+  // changed elsewhere since. Runs once, when the editor is ready.
+  useEffect(() => {
+    const { resolution, draft } = recovery;
+    if (!editor || !draft || hasRecoveredRef.current) return;
+    hasRecoveredRef.current = true;
+    const changedAt = DateTime.fromISO(draft.changedAt);
+    const relative = changedAt.toRelative();
+    const time = relative
+      ? relative
+      : changedAt.toLocaleString(DateTime.DATETIME_SHORT);
+    if (resolution === DraftResolution.NONE) {
+      removeDraft(article.id);
+      return;
+    }
+    if (resolution === DraftResolution.RESTORE) {
+      scheduleSave(getDraftChanges(draft));
+      setToastMessage({
+        toastType: ToastType.INFO,
+        title: draftText(["restoredTitle"]),
+        description: draftText(["restoredDescription"], { time }),
+        actionLabel: draftText(["discard"]),
+        onAction: () => applyVersion(article.title, article.contentJson)
+      });
+      return;
+    }
+    // CONFLICT: the saved version wins unless the writer asks for the draft. The draft is
+    // dropped now so later typing does not merge into it.
+    removeDraft(article.id);
+    setToastMessage({
+      toastType: ToastType.INFO,
+      title: draftText(["conflictTitle"], { time }),
+      description: draftText(["conflictDescription"]),
+      actionLabel: draftText(["restore"]),
+      onAction: () =>
+        applyVersion(
+          typeof draft.title === "string" ? draft.title : article.title,
+          draft.contentJson ? draft.contentJson : article.contentJson
+        )
+    });
+    // Runs once per editor; the toast actions read the values of this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor]);
 
   // Grow the title field with its text.
   useLayoutEffect(() => {
