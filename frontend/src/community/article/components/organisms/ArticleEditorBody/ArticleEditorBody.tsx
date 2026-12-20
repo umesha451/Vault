@@ -202,7 +202,10 @@ const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
   };
 
   return (
-    <article className="mx-auto flex max-w-[680px] flex-col gap-3.5 pt-11 pr-[72px] pb-20 pl-8">
+    <article
+      data-font={article.font}
+      className="group/article mx-auto flex max-w-[680px] flex-col gap-3.5 pt-11 pr-[72px] pb-20 pl-8"
+    >
       <label htmlFor={`article-title-${article.id}`} className="sr-only">
         {translateText(["titleLabel"])}
       </label>
@@ -215,7 +218,7 @@ const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
         onChange={handleTitleChange}
         onKeyDown={handleTitleKeyDown}
         placeholder={translateText(["titlePlaceholder"])}
-        className="resize-none overflow-hidden border-none bg-transparent p-0 font-serif text-display leading-[1.2] font-semibold text-text-strong outline-none placeholder:text-text-faint focus-visible:outline-none"
+        className="resize-none overflow-hidden border-none bg-transparent p-0 font-serif text-display group-data-[font=SANS]/article:font-sans leading-[1.2] font-semibold text-text-strong outline-none placeholder:text-text-faint focus-visible:outline-none"
       />
       <EditorContent editor={editor} />
       {editor && <FormattingToolbar editor={editor} />}

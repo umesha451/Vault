@@ -89,6 +89,41 @@ class ArticleControllerIntegrationTest {
 	}
 
 	@Test
+	@DisplayName("FR-19: a new article is serif; PATCH font switches it and keeps title and content")
+	void fontIsSavedPerArticle() throws Exception {
+		String created = mockMvc
+			.perform(post("/v1/articles").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"projectId\":" + projectId + ",\"title\":\"Draft\"}"))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		Integer articleId = JsonPath.read(created, "$.results[0].id");
+		mockMvc.perform(patch("/v1/articles/" + articleId).contentType(MediaType.APPLICATION_JSON)
+			.content("{\"contentJson\":" + CONTENT + "}"));
+		mockMvc.perform(get("/v1/articles/" + articleId)).andExpect(jsonPath("$.results[0].font").value("SERIF"));
+
+		mockMvc
+			.perform(patch("/v1/articles/" + articleId).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"font\":\"SANS\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.results[0].font").value("SANS"));
+
+		mockMvc.perform(get("/v1/articles/" + articleId))
+			.andExpect(jsonPath("$.results[0].font").value("SANS"))
+			.andExpect(jsonPath("$.results[0].title").value("Draft"))
+			.andExpect(jsonPath("$.results[0].contentJson.type").value("doc"));
+
+		mockMvc.perform(patch("/v1/articles/" + articleId).contentType(MediaType.APPLICATION_JSON)
+			.content("{\"title\":\"Renamed\"}"));
+		mockMvc.perform(get("/v1/articles/" + articleId)).andExpect(jsonPath("$.results[0].font").value("SANS"));
+
+		mockMvc
+			.perform(patch("/v1/articles/" + articleId).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"font\":\"COMIC\"}"))
+			.andExpect(status().isBadRequest());
+	}
+
+	@Test
 	@DisplayName("POST in an unknown project returns PROJECT_ERROR_PROJECT_NOT_FOUND")
 	void createInUnknownProjectFails() throws Exception {
 		mockMvc.perform(post("/v1/articles").contentType(MediaType.APPLICATION_JSON).content("{\"projectId\":999999}"))

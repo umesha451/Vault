@@ -1,3 +1,4 @@
+import { ArticleFont } from "~community/article/enums/ArticleFont";
 import { DraftResolution } from "~community/article/enums/DraftResolution";
 import { Article, ArticleDraft } from "~community/article/types/ArticleTypes";
 import {
@@ -66,6 +67,7 @@ describe("resolveArticleDraft", () => {
     projectId: 1,
     title: "Saved title",
     contentJson: doc("Saved text"),
+    font: ArticleFont.SERIF,
     updatedAt: "2026-12-20T10:00:00.123456Z"
   };
   const draft = (overrides: Partial<ArticleDraft>): ArticleDraft => ({

@@ -1,5 +1,6 @@
 package com.vault.article.model;
 
+import com.vault.article.type.ArticleFont;
 import com.vault.project.model.Project;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,13 +28,18 @@ class ArticleTest {
 	void updateIsPartial() {
 		Article article = Article.createIn(project, " Draft ");
 
-		article.update(null, "{\"type\":\"doc\"}");
+		article.update(null, "{\"type\":\"doc\"}", null);
 		assertThat(article.getTitle()).isEqualTo("Draft");
 		assertThat(article.getContentJson()).isEqualTo("{\"type\":\"doc\"}");
 
-		article.update("Final", null);
+		article.update("Final", null, null);
 		assertThat(article.getTitle()).isEqualTo("Final");
 		assertThat(article.getContentJson()).isEqualTo("{\"type\":\"doc\"}");
+		assertThat(article.getFont()).isEqualTo(ArticleFont.SERIF);
+
+		article.update(null, null, ArticleFont.SANS);
+		assertThat(article.getFont()).isEqualTo(ArticleFont.SANS);
+		assertThat(article.getTitle()).isEqualTo("Final");
 	}
 
 	@Test

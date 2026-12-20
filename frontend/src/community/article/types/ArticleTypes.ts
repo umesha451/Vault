@@ -1,11 +1,14 @@
 import { JSONContent } from "@tiptap/react";
 
+import { ArticleFont } from "~community/article/enums/ArticleFont";
+
 export interface Article {
   id: number;
   projectId: number;
   title: string;
   /** TipTap document; null until the article is first edited. */
   contentJson: JSONContent | null;
+  font: ArticleFont;
   updatedAt: string;
 }
 
@@ -32,6 +35,7 @@ export interface CreateArticleResponse {
 export interface UpdateArticlePayload {
   title?: string;
   contentJson?: JSONContent;
+  font?: ArticleFont;
 }
 
 export interface UpdateArticleVariables {
@@ -42,6 +46,7 @@ export interface UpdateArticleVariables {
 export interface UpdatedArticle {
   id: number;
   title: string;
+  font: ArticleFont;
   updatedAt: string;
 }
 

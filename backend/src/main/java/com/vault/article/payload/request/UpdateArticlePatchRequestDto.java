@@ -1,5 +1,6 @@
 package com.vault.article.payload.request;
 
+import com.vault.article.type.ArticleFont;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,5 +16,7 @@ public class UpdateArticlePatchRequestDto {
 
 	/** TipTap document. */
 	private JsonNode contentJson;
+
+	private ArticleFont font;
 
 }

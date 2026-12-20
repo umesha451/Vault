@@ -6,7 +6,8 @@
     "bodyLabel": "Article body",
     "bodyPlaceholder": "Start writing…",
     "loadFailed": "This article could not be opened.",
-    "closeTab": "Close tab"
+    "closeTab": "Close tab",
+    "sansFont": "Sans-serif font for this article"
   },
   "draft": {
     "restoredTitle": "Unsaved changes restored",
@@ -25,7 +26,7 @@
     "italic": "Italic",
     "italicHint": "Italic (Ctrl+I)",
     "link": "Link",
-    "linkHint": "Link (Ctrl+K)",
+    "linkHint": "Web or email links. Leave empty and apply to remove.",
     "bulletList": "Bulleted list",
     "bulletListHint": "Bulleted list (type - and a space)",
     "orderedList": "Numbered list",
@@ -35,7 +36,6 @@
     "linkLabel": "Link address",
     "linkPlaceholder": "Paste or type a link",
     "linkApply": "Apply",
-    "linkHint": "Web or email links. Leave empty and apply to remove.",
     "linkInvalid": "Use a web address like https://example.com or a mailto: link.",
     "linkOpen": "Open",
     "opensInNewTab": "(opens in a new tab)",

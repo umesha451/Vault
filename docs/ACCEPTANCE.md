@@ -118,8 +118,12 @@ access the code alone can't provide (hosting, backups).
 - [ ] Session cookie is Secure in production — configured (`VAULT_SECURE_COOKIE=true`); verify on the
       hosted HTTPS site 🔒 hosting
 
-### FR-19 Font option per article (P2) ⬜
-- [ ] Serif / sans toggle per article, saved with the article and restored on reload
+### FR-19 Font option per article (P2) ✅
+- [x] Serif / sans toggle per article, saved with the article and restored on reload — "Aa" toggle in the
+      toolbar (`aria-pressed`); `article.font` column (`vault-ddl-script-v1-article-font.sql`, default SERIF);
+      `ArticleControllerIntegrationTest.fontIsSavedPerArticle` (default, switch, kept on title edits, invalid
+      value → 400), `ArticleTest`; `e2e/article-font.js` (body and title switch, kept after reload, other
+      articles stay serif, content untouched); `design/article-font-sans.png`
 
 ### FR-20 Markdown export (P1) ✅
 - [x] Export one article as a `.md` file (title as `#` heading, headings, bold, italic, links, lists,

@@ -107,6 +107,7 @@ export const useUpdateArticle = (
             ...cached,
             ...payload,
             title: updated.title,
+            font: updated.font,
             updatedAt: updated.updatedAt
           }
       );

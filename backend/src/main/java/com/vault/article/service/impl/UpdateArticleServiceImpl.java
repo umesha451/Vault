@@ -38,7 +38,7 @@ public class UpdateArticleServiceImpl implements UpdateArticleService {
 			.orElseThrow(() -> new EntityNotFoundException(ArticleMessageConstant.ARTICLE_ERROR_ARTICLE_NOT_FOUND));
 
 		String contentJson = requestDto.getContentJson() != null ? requestDto.getContentJson().toString() : null;
-		article.update(requestDto.getTitle(), contentJson);
+		article.update(requestDto.getTitle(), contentJson, requestDto.getFont());
 
 		Article savedArticle = articleDao.saveAndFlush(article);
 		UpdateArticleResponseDto response = articleMapper.articleToUpdateArticleResponseDto(savedArticle);

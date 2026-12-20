@@ -1,8 +1,11 @@
 package com.vault.article.model;
 
+import com.vault.article.type.ArticleFont;
 import com.vault.project.model.Project;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -44,6 +47,10 @@ public class Article {
 	@Column(name = "content_json")
 	private String contentJson;
 
+	@Enumerated(EnumType.STRING)
+	@Column(name = "font", nullable = false)
+	private ArticleFont font = ArticleFont.SERIF;
+
 	@Column(name = "is_active", nullable = false)
 	private Boolean isActive = true;
 
@@ -59,17 +66,20 @@ public class Article {
 	public static Article createIn(Project project, String title) {
 		Article article = new Article();
 		article.project = project;
-		article.update(title, null);
+		article.update(title, null, null);
 		return article;
 	}
 
 	/** Partial update used by autosave: a null argument leaves that field unchanged. */
-	public void update(String title, String contentJson) {
+	public void update(String title, String contentJson, ArticleFont font) {
 		if (title != null) {
 			this.title = title.strip();
 		}
 		if (contentJson != null) {
 			this.contentJson = contentJson;
+		}
+		if (font != null) {
+			this.font = font;
 		}
 	}
 

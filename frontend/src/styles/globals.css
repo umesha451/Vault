@@ -147,6 +147,11 @@ button:disabled {
   color: var(--color-text-article);
 }
 
+/* FR-19: an article set to sans-serif. */
+[data-font="SANS"] .article-body {
+  font-family: var(--font-sans);
+}
+
 .article-body:focus-visible {
   outline: none;
 }

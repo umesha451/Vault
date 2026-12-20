@@ -3,6 +3,7 @@ import { FC } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import ArticleEditor from "~community/article/components/organisms/ArticleEditor/ArticleEditor";
+import ArticleFontToggle from "~community/article/components/organisms/ArticleFontToggle/ArticleFontToggle";
 import { commentQueryKeys } from "~community/comment/api/utils/QueryKeys";
 import PieceComments from "~community/comment/components/organisms/PieceComments/PieceComments";
 import Icon from "~community/common/components/atoms/Icon/Icon";
@@ -105,7 +106,10 @@ const EditorPane: FC = () => {
         </div>
         <div className="flex max-w-full min-w-0 items-center gap-0.5 py-1.5">
           {activeTab && isArticleTab && (
-            <ArticleTabStatus articleId={activeTab.id} />
+            <>
+              <ArticleTabStatus articleId={activeTab.id} />
+              <ArticleFontToggle key={activeTab.id} articleId={activeTab.id} />
+            </>
           )}
           <IconButton
             label={translateText([
