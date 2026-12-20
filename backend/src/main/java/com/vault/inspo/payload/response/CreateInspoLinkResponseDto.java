@@ -1,14 +1,16 @@
 package com.vault.inspo.payload.response;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
-@AllArgsConstructor
+@Setter
+@NoArgsConstructor
 public class CreateInspoLinkResponseDto {
 
-	private final Long articleId;
+	private Long articleId;
 
-	private final Long pieceId;
+	private Long pieceId;
 
 }

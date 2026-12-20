@@ -2,7 +2,6 @@ import { FC, useEffect, useState } from "react";
 
 import { DateTime } from "luxon";
 
-import { useGetArticle } from "~community/article/api/ArticleApi";
 import {
   JUST_NOW_SECONDS,
   SAVE_STATUS_REFRESH_MS
@@ -15,12 +14,13 @@ import useTranslator from "~community/common/hooks/useTranslator";
 
 interface Props {
   articleId: number;
+  /** When the server last saved the article (ISO). */
+  updatedAt: string;
 }
 
 /** "✓ Saved · 2 min ago", "Saving…" or "Not saved" for the active article. */
-const SaveStatus: FC<Props> = ({ articleId }) => {
+const SaveStatus: FC<Props> = ({ articleId, updatedAt }) => {
   const translateText = useTranslator("articleModule", "saveStatus");
-  const { data: article } = useGetArticle(articleId);
   const status = useArticleStore(
     (state) => state.saveStatusByArticleId[articleId]
   );
@@ -34,29 +34,35 @@ const SaveStatus: FC<Props> = ({ articleId }) => {
     return () => clearInterval(timer);
   }, []);
 
-  if (!article) return null;
-
   const isSaving =
     status === SaveStatusEnum.DIRTY || status === SaveStatusEnum.SAVING;
-  const updatedAt = DateTime.fromISO(article.updatedAt);
+  const savedAt = DateTime.fromISO(updatedAt);
   const relative =
-    now.diff(updatedAt, "seconds").seconds < JUST_NOW_SECONDS
+    now.diff(savedAt, "seconds").seconds < JUST_NOW_SECONDS
       ? translateText(["justNow"])
-      : updatedAt.toRelative({ base: now, style: "short" });
+      : savedAt.toRelative({ base: now, style: "short" });
 
   return (
     <span
       role="status"
-      className="mr-2.5 flex items-center gap-1.5 text-caption whitespace-nowrap text-text-faint"
+      className="mr-2.5 flex min-w-0 items-center gap-1.5 text-caption whitespace-nowrap text-text-faint"
     >
-      {isSaving && translateText(["saving"])}
+      {isSaving && (
+        <span className="truncate">{translateText(["saving"])}</span>
+      )}
       {status === SaveStatusEnum.ERROR && (
-        <span className="text-danger">{translateText(["notSaved"])}</span>
+        <span className="truncate text-danger">
+          {translateText(["notSaved"])}
+        </span>
       )}
       {!isSaving && status !== SaveStatusEnum.ERROR && relative && (
         <>
-          <Icon name={IconName.CHECK} size={13} strokeWidth={2.2} />
-          {translateText(["saved"], { time: relative })}
+          <span className="flex flex-none">
+            <Icon name={IconName.CHECK} size={13} strokeWidth={2.2} />
+          </span>
+          <span className="truncate">
+            {translateText(["saved"], { time: relative })}
+          </span>
         </>
       )}
     </span>

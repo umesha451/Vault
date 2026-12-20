@@ -74,11 +74,11 @@ public class InspoController {
 	public ResponseEntity<Resource> getInspoPieceImage(@PathVariable Long id) {
 		InspoPieceImageResponseDto image = getInspoPieceImageService.getInspoPieceImage(id);
 		return ResponseEntity.ok()
-			.contentType(image.mediaType())
+			.contentType(image.getMediaType())
 			.header("X-Content-Type-Options", "nosniff")
 			.header(HttpHeaders.CONTENT_DISPOSITION, "inline")
 			.cacheControl(CacheControl.noCache().cachePrivate())
-			.body(image.resource());
+			.body(image.getResource());
 	}
 
 	@Operation(summary = "Delete piece", description = "Soft deletes a piece")

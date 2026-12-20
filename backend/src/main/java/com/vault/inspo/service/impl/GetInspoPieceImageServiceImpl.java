@@ -42,8 +42,12 @@ public class GetInspoPieceImageServiceImpl implements GetInspoPieceImageService 
 		MediaType mediaType = MediaTypeFactory.getMediaType(piece.getFileKey())
 			.orElse(MediaType.APPLICATION_OCTET_STREAM);
 
+		InspoPieceImageResponseDto response = new InspoPieceImageResponseDto();
+		response.setResource(fileStorage.load(piece.getFileKey()));
+		response.setMediaType(mediaType);
+
 		log.info("getInspoPieceImage: execution ended");
-		return new InspoPieceImageResponseDto(fileStorage.load(piece.getFileKey()), mediaType);
+		return response;
 	}
 
 }

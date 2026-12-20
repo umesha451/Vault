@@ -41,7 +41,7 @@ export interface CommentThread {
   quote: string | null;
   body: string;
   authorId: number;
-  resolved: boolean;
+  isResolved: boolean;
   createdAt: string;
   replies: CommentThreadReply[];
 }
@@ -87,7 +87,7 @@ export interface CreateCommentReplyResponse {
 
 export interface CommentResolution {
   id: number;
-  resolved: boolean;
+  isResolved: boolean;
 }
 
 export interface CommentResolutionResponse {

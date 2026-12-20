@@ -17,22 +17,21 @@ export const getSourceHost = (url: string): string | null => {
   return new URL(url).hostname.replace(/^www\./, "");
 };
 
-const linkOrText = (text: string, href: string | null): JSONContent =>
-  href
-    ? { type: "text", text, marks: [{ type: "link", attrs: { href } }] }
-    : { type: "text", text };
-
 /**
  * What "Insert into article" adds: an excerpt becomes a quote followed by its source;
  * other pieces become a line naming the piece, linked to its source.
  */
 export const buildInsertContent = (piece: InspoPiece): JSONContent[] => {
+  const title: JSONContent = piece.sourceUrl
+    ? {
+        type: "text",
+        text: piece.title,
+        marks: [{ type: "link", attrs: { href: piece.sourceUrl } }]
+      }
+    : { type: "text", text: piece.title };
   const source: JSONContent = {
     type: "paragraph",
-    content: [
-      { type: "text", text: "— " },
-      linkOrText(piece.title, piece.sourceUrl)
-    ]
+    content: [{ type: "text", text: "— " }, title]
   };
 
   if (piece.type === InspoPieceType.ARTICLE && piece.excerpt) {

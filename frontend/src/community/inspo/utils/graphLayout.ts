@@ -66,10 +66,15 @@ const separateLabels = (nodes: LayoutNode[]): void => {
       const overlapY =
         (a.height + b.height) / 2 + GRAPH_LABEL_GAP - Math.abs(dy);
       if (overlapX <= 0 || overlapY <= 0) return;
-      const shareA = a.key === HUB_KEY ? 0 : b.key === HUB_KEY ? 1 : 0.5;
+      // The hub stays put: the other label takes the whole move.
+      let shareA = 0.5;
+      if (a.key === HUB_KEY) shareA = 0;
+      if (b.key === HUB_KEY) shareA = 1;
       const shareB = 1 - shareA;
+      // Labels at the same spot are pushed apart in alternating directions.
+      const fallbackDirection = i % 2 === 0 ? 1 : -1;
       if (overlapX < overlapY) {
-        const direction = dx === 0 ? (i % 2 === 0 ? 1 : -1) : Math.sign(dx);
+        const direction = dx === 0 ? fallbackDirection : Math.sign(dx);
         a.x = pa.x - direction * overlapX * shareA;
         b.x = pb.x + direction * overlapX * shareB;
       } else {

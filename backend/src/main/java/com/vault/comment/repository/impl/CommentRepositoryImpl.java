@@ -18,7 +18,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.From;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
@@ -28,12 +27,32 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
 public class CommentRepositoryImpl implements CommentRepository {
+
+	private static final String ID = "id";
+
+	private static final String QUOTE = "quote";
+
+	private static final String BODY = "body";
+
+	private static final String AUTHOR_ID = "authorId";
+
+	private static final String CREATED_AT = "createdAt";
+
+	private static final String ARTICLE_ID = "articleId";
+
+	private static final String ARTICLE_TITLE = "articleTitle";
+
+	private static final String PIECE_ID = "pieceId";
+
+	private static final String PIECE_TITLE = "pieceTitle";
+
+	private static final String REPLY_COUNT = "replyCount";
 
 	private final EntityManager entityManager;
 
@@ -42,81 +61,82 @@ public class CommentRepositoryImpl implements CommentRepository {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 		CriteriaQuery<Tuple> query = criteriaBuilder.createTupleQuery();
 		Root<Comment> comment = query.from(Comment.class);
-		Targets targets = joinTargets(comment);
+		Join<Comment, Article> article = comment.join(Comment_.article, JoinType.LEFT);
+		Join<Comment, InspoPiece> piece = comment.join(Comment_.piece, JoinType.LEFT);
+		Join<Article, Project> articleProject = article.join(Article_.project, JoinType.LEFT);
+		Join<InspoPiece, Project> pieceProject = piece.join(InspoPiece_.project, JoinType.LEFT);
 
 		Subquery<Long> replyCount = query.subquery(Long.class);
 		Root<CommentReply> reply = replyCount.from(CommentReply.class);
 		replyCount.select(criteriaBuilder.count(reply))
 			.where(criteriaBuilder.equal(reply.get(CommentReply_.comment), comment));
 
+		Predicate articleOwned = criteriaBuilder.and(criteriaBuilder.isTrue(article.get(Article_.isActive)),
+				criteriaBuilder.isTrue(articleProject.get(Project_.isActive)),
+				criteriaBuilder.equal(articleProject.get(Project_.ownerId), ownerId),
+				criteriaBuilder.equal(articleProject.get(Project_.id), projectId));
+		Predicate pieceOwned = criteriaBuilder.and(criteriaBuilder.isTrue(piece.get(InspoPiece_.isActive)),
+				criteriaBuilder.isTrue(pieceProject.get(Project_.isActive)),
+				criteriaBuilder.equal(pieceProject.get(Project_.ownerId), ownerId),
+				criteriaBuilder.equal(pieceProject.get(Project_.id), projectId));
+
 		query
-			.multiselect(comment.get(Comment_.id), comment.get(Comment_.quote), comment.get(Comment_.body),
-					comment.get(Comment_.authorId), comment.get(Comment_.createdAt), targets.article().get(Article_.id),
-					targets.article().get(Article_.title), targets.piece().get(InspoPiece_.id),
-					targets.piece().get(InspoPiece_.title), replyCount)
-			.where(criteriaBuilder.isFalse(comment.get(Comment_.resolved)),
-					isOwnedTarget(criteriaBuilder, targets, ownerId),
-					criteriaBuilder.or(criteriaBuilder.equal(targets.articleProject().get(Project_.id), projectId),
-							criteriaBuilder.equal(targets.pieceProject().get(Project_.id), projectId)))
+			.multiselect(comment.get(Comment_.id).alias(ID), comment.get(Comment_.quote).alias(QUOTE),
+					comment.get(Comment_.body).alias(BODY), comment.get(Comment_.authorId).alias(AUTHOR_ID),
+					comment.get(Comment_.createdAt).alias(CREATED_AT), article.get(Article_.id).alias(ARTICLE_ID),
+					article.get(Article_.title).alias(ARTICLE_TITLE), piece.get(InspoPiece_.id).alias(PIECE_ID),
+					piece.get(InspoPiece_.title).alias(PIECE_TITLE), replyCount.alias(REPLY_COUNT))
+			.where(criteriaBuilder.isFalse(comment.get(Comment_.isResolved)),
+					criteriaBuilder.or(articleOwned, pieceOwned))
 			.orderBy(criteriaBuilder.desc(comment.get(Comment_.createdAt)),
 					criteriaBuilder.desc(comment.get(Comment_.id)));
 
-		List<CommentListItemDto> comments = entityManager.createQuery(query)
-			.getResultList()
-			.stream()
-			.map(this::toListItem)
-			.toList();
-		return new CommentListResponseDto(comments);
+		List<CommentListItemDto> comments = new ArrayList<>();
+		for (Tuple row : entityManager.createQuery(query).getResultList()) {
+			Long articleId = row.get(ARTICLE_ID, Long.class);
+			CommentListItemDto item = new CommentListItemDto();
+			item.setId(row.get(ID, Long.class));
+			item.setTarget(articleId != null ? CommentTarget.ARTICLE : CommentTarget.PIECE);
+			item.setArticleId(articleId);
+			item.setPieceId(row.get(PIECE_ID, Long.class));
+			item.setTargetTitle(
+					articleId != null ? row.get(ARTICLE_TITLE, String.class) : row.get(PIECE_TITLE, String.class));
+			item.setQuote(row.get(QUOTE, String.class));
+			item.setBody(row.get(BODY, String.class));
+			item.setAuthorId(row.get(AUTHOR_ID, Long.class));
+			item.setReplyCount(row.get(REPLY_COUNT, Long.class));
+			item.setCreatedAt(row.get(CREATED_AT, OffsetDateTime.class));
+			comments.add(item);
+		}
+		CommentListResponseDto response = new CommentListResponseDto();
+		response.setComments(comments);
+		return response;
 	}
 
 	@Override
-	public Optional<Comment> findOwnedComment(Long id, Long ownerId) {
+	public Comment findOwnedComment(Long id, Long ownerId) {
 		CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
 		CriteriaQuery<Comment> query = criteriaBuilder.createQuery(Comment.class);
 		Root<Comment> comment = query.from(Comment.class);
 		comment.fetch(Comment_.replies, JoinType.LEFT);
-		Targets targets = joinTargets(comment);
-
-		query.select(comment)
-			.distinct(true)
-			.where(criteriaBuilder.equal(comment.get(Comment_.id), id),
-					isOwnedTarget(criteriaBuilder, targets, ownerId));
-
-		return entityManager.createQuery(query).getResultStream().findFirst();
-	}
-
-	private Targets joinTargets(From<?, Comment> comment) {
 		Join<Comment, Article> article = comment.join(Comment_.article, JoinType.LEFT);
 		Join<Comment, InspoPiece> piece = comment.join(Comment_.piece, JoinType.LEFT);
 		Join<Article, Project> articleProject = article.join(Article_.project, JoinType.LEFT);
 		Join<InspoPiece, Project> pieceProject = piece.join(InspoPiece_.project, JoinType.LEFT);
-		return new Targets(article, piece, articleProject, pieceProject);
-	}
 
-	/**
-	 * The target (article or piece) is active and sits in an active project of the owner.
-	 */
-	private Predicate isOwnedTarget(CriteriaBuilder criteriaBuilder, Targets targets, Long ownerId) {
-		Predicate articleOwned = criteriaBuilder.and(criteriaBuilder.isTrue(targets.article().get(Article_.isActive)),
-				criteriaBuilder.isTrue(targets.articleProject().get(Project_.isActive)),
-				criteriaBuilder.equal(targets.articleProject().get(Project_.ownerId), ownerId));
-		Predicate pieceOwned = criteriaBuilder.and(criteriaBuilder.isTrue(targets.piece().get(InspoPiece_.isActive)),
-				criteriaBuilder.isTrue(targets.pieceProject().get(Project_.isActive)),
-				criteriaBuilder.equal(targets.pieceProject().get(Project_.ownerId), ownerId));
-		return criteriaBuilder.or(articleOwned, pieceOwned);
-	}
+		Predicate articleOwned = criteriaBuilder.and(criteriaBuilder.isTrue(article.get(Article_.isActive)),
+				criteriaBuilder.isTrue(articleProject.get(Project_.isActive)),
+				criteriaBuilder.equal(articleProject.get(Project_.ownerId), ownerId));
+		Predicate pieceOwned = criteriaBuilder.and(criteriaBuilder.isTrue(piece.get(InspoPiece_.isActive)),
+				criteriaBuilder.isTrue(pieceProject.get(Project_.isActive)),
+				criteriaBuilder.equal(pieceProject.get(Project_.ownerId), ownerId));
 
-	private CommentListItemDto toListItem(Tuple row) {
-		Long articleId = row.get(5, Long.class);
-		boolean isArticle = articleId != null;
-		return new CommentListItemDto(row.get(0, Long.class), isArticle ? CommentTarget.ARTICLE : CommentTarget.PIECE,
-				articleId, row.get(7, Long.class), isArticle ? row.get(6, String.class) : row.get(8, String.class),
-				row.get(1, String.class), row.get(2, String.class), row.get(3, Long.class), row.get(9, Long.class),
-				row.get(4, OffsetDateTime.class));
-	}
+		query.select(comment)
+			.distinct(true)
+			.where(criteriaBuilder.equal(comment.get(Comment_.id), id), criteriaBuilder.or(articleOwned, pieceOwned));
 
-	private record Targets(Join<Comment, Article> article, Join<Comment, InspoPiece> piece,
-			Join<Article, Project> articleProject, Join<InspoPiece, Project> pieceProject) {
+		List<Comment> comments = entityManager.createQuery(query).getResultList();
+		return comments.isEmpty() ? null : comments.getFirst();
 	}
 
 }

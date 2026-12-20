@@ -1,18 +1,20 @@
 package com.vault.common.payload.response;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  * Error element inside {@link ResponseEntityDto#getResults()}. {@code messageKey} is the
  * message enum name and is part of the API contract with the frontend.
  */
 @Getter
-@AllArgsConstructor
+@Setter
+@NoArgsConstructor
 public class ErrorResponseDto {
 
-	private final String messageKey;
+	private String messageKey;
 
-	private final String message;
+	private String message;
 
 }

@@ -37,8 +37,9 @@ public class CreateInspoLinkServiceImpl implements CreateInspoLinkService {
 			throw new EntityNotFoundException(InspoMessageConstant.INSPO_ERROR_LINK_TARGET_NOT_FOUND);
 		}
 		InspoLink link = inspoLinkDao.save(InspoLink.between(requestDto.getArticleId(), requestDto.getPieceId()));
-		CreateInspoLinkResponseDto response = new CreateInspoLinkResponseDto(link.getId().articleId(),
-				link.getId().pieceId());
+		CreateInspoLinkResponseDto response = new CreateInspoLinkResponseDto();
+		response.setArticleId(link.getId().articleId());
+		response.setPieceId(link.getId().pieceId());
 
 		log.info("createInspoLink: execution ended");
 		return new ResponseEntityDto(false, response);

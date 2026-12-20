@@ -1,43 +1,46 @@
 package com.vault.comment.payload.response;
 
 import com.vault.comment.type.CommentTarget;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 
 /** Open comments of a project, for the Comments view and the article's bubbles. */
 @Getter
-@AllArgsConstructor
+@Setter
+@NoArgsConstructor
 public class CommentListResponseDto {
 
-	private final List<CommentListItemDto> comments;
+	private List<CommentListItemDto> comments;
 
 	@Getter
-	@AllArgsConstructor
+	@Setter
+	@NoArgsConstructor
 	public static class CommentListItemDto {
 
-		private final Long id;
+		private Long id;
 
-		private final CommentTarget target;
+		private CommentTarget target;
 
-		private final Long articleId;
+		private Long articleId;
 
-		private final Long pieceId;
+		private Long pieceId;
 
 		/** Title of the article or piece. */
-		private final String targetTitle;
+		private String targetTitle;
 
-		private final String quote;
+		private String quote;
 
-		private final String body;
+		private String body;
 
-		private final Long authorId;
+		private Long authorId;
 
-		private final Long replyCount;
+		private Long replyCount;
 
-		private final OffsetDateTime createdAt;
+		private OffsetDateTime createdAt;
 
 	}
 

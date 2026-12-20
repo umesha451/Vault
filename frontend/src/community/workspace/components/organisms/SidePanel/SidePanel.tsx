@@ -7,14 +7,12 @@ import useTranslator from "~community/common/hooks/useTranslator";
 import { useGetInspoGraph } from "~community/inspo/api/InspoApi";
 import ReadabilityPanel from "~community/readability/components/organisms/ReadabilityPanel/ReadabilityPanel";
 import useReadabilityReport from "~community/readability/hooks/useReadabilityReport";
-import SidePanelCommentsView from "~community/workspace/components/molecules/SidePanelCommentsView/SidePanelCommentsView";
-import SidePanelInspoView from "~community/workspace/components/molecules/SidePanelInspoView/SidePanelInspoView";
+import SidePanelCommentsView from "~community/workspace/components/organisms/SidePanelCommentsView/SidePanelCommentsView";
+import SidePanelInspoView from "~community/workspace/components/organisms/SidePanelInspoView/SidePanelInspoView";
 import { SidePanelView } from "~community/workspace/enums/SidePanelView";
 import { TabKind } from "~community/workspace/enums/TabKind";
 import useActiveTab from "~community/workspace/hooks/useActiveTab";
-import useInspoContext, {
-  InspoContext
-} from "~community/workspace/hooks/useInspoContext";
+import useInspoContext from "~community/workspace/hooks/useInspoContext";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
 interface ViewConfig {
@@ -45,12 +43,6 @@ const VIEWS: ViewConfig[] = [
   }
 ];
 
-/** Number of pieces in the graph the Inspo view shows, or null without one. */
-const useInspoPieceCount = (context: InspoContext | null): number | null => {
-  const { data: graph } = useGetInspoGraph(context);
-  return context && graph ? graph.nodes.length : null;
-};
-
 const SidePanel: FC = () => {
   const translateText = useTranslator("workspaceModule", "sidePanel");
   const sidePanelView = useWorkspaceStore((state) => state.sidePanelView);
@@ -65,7 +57,9 @@ const SidePanel: FC = () => {
   const grade = report && report.grade !== null ? report.grade : null;
   const inspoText = useTranslator("inspoModule", "panel");
   const inspoContext = useInspoContext();
-  const pieceCount = useInspoPieceCount(inspoContext);
+  const { data: inspoGraph } = useGetInspoGraph(inspoContext);
+  const pieceCount =
+    inspoContext && inspoGraph ? inspoGraph.nodes.length : null;
   const commentText = useTranslator("commentModule", "panel");
   const commentProjectId = activeTab ? activeTab.projectId : null;
   const { data: commentList } = useGetComments(commentProjectId);

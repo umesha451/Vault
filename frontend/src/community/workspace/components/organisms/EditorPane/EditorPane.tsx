@@ -1,6 +1,5 @@
 import { FC } from "react";
 
-import SaveStatus from "~community/article/components/molecules/SaveStatus/SaveStatus";
 import ArticleEditor from "~community/article/components/organisms/ArticleEditor/ArticleEditor";
 import PieceComments from "~community/comment/components/organisms/PieceComments/PieceComments";
 import Icon from "~community/common/components/atoms/Icon/Icon";
@@ -8,8 +7,8 @@ import IconButton from "~community/common/components/atoms/IconButton/IconButton
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
 import InspoPieceView from "~community/inspo/components/organisms/InspoPieceView/InspoPieceView";
-import ReadabilityGrade from "~community/readability/components/molecules/ReadabilityGrade/ReadabilityGrade";
 import EditorEmptyState from "~community/workspace/components/molecules/EditorEmptyState/EditorEmptyState";
+import ArticleTabStatus from "~community/workspace/components/organisms/ArticleTabStatus/ArticleTabStatus";
 import TabBar from "~community/workspace/components/organisms/TabBar/TabBar";
 import { TabKind } from "~community/workspace/enums/TabKind";
 import useActiveTab from "~community/workspace/hooks/useActiveTab";
@@ -88,12 +87,9 @@ const EditorPane: FC = () => {
         <div className="flex min-w-0 flex-[1_1_220px] items-end self-end">
           <TabBar />
         </div>
-        <div className="flex flex-none items-center gap-0.5 py-1.5">
+        <div className="flex max-w-full min-w-0 items-center gap-0.5 py-1.5">
           {activeTab && isArticleTab && (
-            <>
-              <SaveStatus articleId={activeTab.id} />
-              <ReadabilityGrade articleId={activeTab.id} />
-            </>
+            <ArticleTabStatus articleId={activeTab.id} />
           )}
           <IconButton
             label={translateText([

@@ -91,6 +91,35 @@ async function overflow(page, label) {
   }
 }
 
+// Nothing in the editor pane may spill sideways over the nav or the side panel
+// (popovers and dialogs are positioned on purpose and are skipped).
+async function paneSpill(page, label) {
+  const main = await page.getByRole("main").elementHandle();
+  if (!main) return;
+  const spills = await main.evaluate((pane) => {
+    const box = pane.getBoundingClientRect();
+    const out = [];
+    const walk = (el) => {
+      const style = getComputedStyle(el);
+      if (style.position === "fixed" || style.position === "absolute") return;
+      if (el.tagName === "DIALOG") return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && (r.left < box.left - 1 || r.right > box.right + 1))
+        out.push(
+          `${el.tagName.toLowerCase()} [${Math.round(r.left)}..${Math.round(r.right)}] outside [${Math.round(box.left)}..${Math.round(box.right)}] "${(el.innerText || "").slice(0, 30)}"`
+        );
+      if (/(auto|scroll|hidden)/.test(style.overflowX)) return;
+      for (const child of el.children) walk(child);
+    };
+    for (const child of pane.children) walk(child);
+    return out.slice(0, 4);
+  });
+  if (spills.length)
+    findings.push(
+      `${label}: spills out of the editor pane: ${spills.join(" | ")}`
+    );
+}
+
 async function axe(page, label) {
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -105,6 +134,7 @@ async function check(page, w, name, { doAxe } = {}) {
   const label = `${w}px ${name}`;
   await page.waitForTimeout(350);
   await overflow(page, label);
+  await paneSpill(page, label);
   if (doAxe) await axe(page, label);
   await page.screenshot({ path: `${SHOTS}/${w}-${name}.png`, fullPage: true });
 }

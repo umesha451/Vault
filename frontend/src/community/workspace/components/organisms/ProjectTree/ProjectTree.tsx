@@ -77,13 +77,29 @@ const ProjectTree: FC = () => {
     () => setRenamingProjectId(null),
     showErrorToast
   );
+  const removeDraft = useArticleDraftStore((state) => state.removeDraft);
+
+  // Closing a tab writes its draft one last time, so drafts go once the delete is done.
+  const handleProjectDeleted = (): void => {
+    if (pendingDelete && pendingDelete.kind === "PROJECT") {
+      pendingDelete.project.articles.forEach((article) =>
+        removeDraft(article.id)
+      );
+    }
+    showDeletedToast("projectDeleted");
+  };
+
+  const handleArticleDeleted = (articleId: number): void => {
+    removeDraft(articleId);
+    showDeletedToast("articleDeleted");
+  };
+
   const deleteProject = useDeleteProject(
-    () => showDeletedToast("projectDeleted"),
+    handleProjectDeleted,
     handleDeleteError
   );
-  const removeDraft = useArticleDraftStore((state) => state.removeDraft);
   const deleteArticle = useDeleteArticle(
-    () => showDeletedToast("articleDeleted"),
+    handleArticleDeleted,
     handleDeleteError
   );
 
@@ -108,21 +124,13 @@ const ProjectTree: FC = () => {
     if (!pendingDelete) return;
     if (pendingDelete.kind === "PROJECT") {
       const projectId = pendingDelete.project.id;
-      const articleIds = pendingDelete.project.articles.map(
-        (article) => article.id
-      );
       forgetTabs((tab) => tab.projectId === projectId);
-      // Closing a tab writes its draft one last time, so drafts go once the delete is done.
-      deleteProject.mutate(projectId, {
-        onSuccess: () => articleIds.forEach(removeDraft)
-      });
+      deleteProject.mutate(projectId);
       return;
     }
     const articleId = pendingDelete.article.id;
     forgetTabs((tab) => tab.kind === TabKind.ARTICLE && tab.id === articleId);
-    deleteArticle.mutate(articleId, {
-      onSuccess: () => removeDraft(articleId)
-    });
+    deleteArticle.mutate(articleId);
   };
 
   const getDialogContent = (): ConfirmDialogContent | null => {

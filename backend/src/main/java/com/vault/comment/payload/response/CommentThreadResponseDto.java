@@ -25,7 +25,7 @@ public class CommentThreadResponseDto {
 
 	private Long authorId;
 
-	private Boolean resolved;
+	private Boolean isResolved;
 
 	private OffsetDateTime createdAt;
 

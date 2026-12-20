@@ -22,7 +22,7 @@ const piece = (overrides: Partial<InspoPiece>): InspoPiece => ({
   sourceUrl: "https://example.com/slow",
   siteName: null,
   excerpt: null,
-  hasImage: false,
+  isImageAvailable: false,
   createdAt: "2026-12-08T10:00:00Z",
   ...overrides
 });

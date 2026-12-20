@@ -1,6 +1,7 @@
 package com.vault.article.service.impl;
 
 import com.vault.article.constant.ArticleMessageConstant;
+import com.vault.article.constant.ArticleConstants;
 import com.vault.article.markdown.ArticleMarkdownWriter;
 import com.vault.article.model.Article;
 import com.vault.article.payload.response.ExportArticleResponseDto;
@@ -19,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ExportArticleServiceImpl implements ExportArticleService {
 
-	private static final String MARKDOWN_EXTENSION = ".md";
-
 	private final ArticleDao articleDao;
 
 	private final ArticleMarkdownWriter articleMarkdownWriter;
@@ -38,7 +37,8 @@ public class ExportArticleServiceImpl implements ExportArticleService {
 			.orElseThrow(() -> new EntityNotFoundException(ArticleMessageConstant.ARTICLE_ERROR_ARTICLE_NOT_FOUND));
 
 		ExportArticleResponseDto response = new ExportArticleResponseDto();
-		response.setFileName(articleMarkdownWriter.fileNameStem(article.getTitle()) + MARKDOWN_EXTENSION);
+		response
+			.setFileName(articleMarkdownWriter.fileNameStem(article.getTitle()) + ArticleConstants.MARKDOWN_EXTENSION);
 		response.setMarkdown(articleMarkdownWriter.toMarkdown(article.getTitle(), article.getContentJson()));
 
 		log.info("exportArticle: execution ended");

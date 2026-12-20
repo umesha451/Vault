@@ -1,5 +1,6 @@
 import { FC } from "react";
 
+import { BUBBLE_STACK_GAP_PX } from "~community/comment/constants/commentConstants";
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import { IconName } from "~community/common/enums/IconName";
 import useTranslator from "~community/common/hooks/useTranslator";
@@ -12,8 +13,6 @@ interface Props {
   isOpen: boolean;
   onToggle: () => void;
 }
-
-const BUBBLE_STACK_GAP_PX = 32;
 
 /** Speech bubble beside a commented paragraph, with the message count. */
 const CommentBubble: FC<Props> = ({

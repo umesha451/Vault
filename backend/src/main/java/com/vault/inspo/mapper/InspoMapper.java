@@ -13,7 +13,7 @@ public interface InspoMapper {
 	CreateInspoPieceResponseDto inspoPieceToCreateInspoPieceResponseDto(InspoPiece piece);
 
 	@Mapping(target = "projectId", source = "project.id")
-	@Mapping(target = "hasImage", expression = "java(piece.hasImage())")
+	@Mapping(target = "isImageAvailable", expression = "java(piece.hasImage())")
 	GetInspoPieceResponseDto inspoPieceToGetInspoPieceResponseDto(InspoPiece piece);
 
 }

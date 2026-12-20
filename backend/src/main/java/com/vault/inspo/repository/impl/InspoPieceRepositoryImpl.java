@@ -21,6 +21,7 @@ import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -65,13 +66,18 @@ public class InspoPieceRepositoryImpl implements InspoPieceRepository {
 			.orderBy(criteriaBuilder.asc(piece.get(InspoPiece_.createdAt)),
 					criteriaBuilder.asc(piece.get(InspoPiece_.id)));
 
-		List<InspoGraphNodeDto> nodes = entityManager.createQuery(query)
-			.getResultList()
-			.stream()
-			.map(row -> new InspoGraphNodeDto(row.get(ID, Long.class), row.get(TYPE, InspoPieceType.class),
-					row.get(TITLE, String.class), row.get(IS_LINKED, Boolean.class)))
-			.toList();
-		return new InspoGraphResponseDto(nodes);
+		List<InspoGraphNodeDto> nodes = new ArrayList<>();
+		for (Tuple row : entityManager.createQuery(query).getResultList()) {
+			InspoGraphNodeDto node = new InspoGraphNodeDto();
+			node.setId(row.get(ID, Long.class));
+			node.setType(row.get(TYPE, InspoPieceType.class));
+			node.setTitle(row.get(TITLE, String.class));
+			node.setIsLinked(row.get(IS_LINKED, Boolean.class));
+			nodes.add(node);
+		}
+		InspoGraphResponseDto response = new InspoGraphResponseDto();
+		response.setNodes(nodes);
+		return response;
 	}
 
 }

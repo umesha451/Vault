@@ -28,8 +28,7 @@ export interface TabsSlice {
   forgetTabs: (shouldForget: (tab: WorkspaceTab) => boolean) => void;
 }
 
-export const getTabKey = (tab: Pick<WorkspaceTab, "kind" | "id">): string =>
-  `${tab.kind}:${tab.id}`;
+export const getTabKey = (tab: WorkspaceTab): string => `${tab.kind}:${tab.id}`;
 
 const MAX_CLOSED_TABS = 20;
 

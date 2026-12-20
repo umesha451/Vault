@@ -3,8 +3,6 @@ package com.vault.comment.repository;
 import com.vault.comment.model.Comment;
 import com.vault.comment.payload.response.CommentListResponseDto;
 
-import java.util.Optional;
-
 public interface CommentRepository {
 
 	/**
@@ -15,8 +13,8 @@ public interface CommentRepository {
 
 	/**
 	 * A comment whose article or piece is active, in an active project of the owner, with
-	 * its replies fetched.
+	 * its replies fetched; null when there is none.
 	 */
-	Optional<Comment> findOwnedComment(Long id, Long ownerId);
+	Comment findOwnedComment(Long id, Long ownerId);
 
 }

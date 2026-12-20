@@ -44,7 +44,7 @@ const fakeDb = {
     pieceId: number | null;
     quote: string | null;
     body: string;
-    resolved: boolean;
+    isResolved: boolean;
     replies: Array<{ id: number; body: string }>;
   }>
 };
@@ -72,7 +72,7 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
       if (url === "/v1/comments") {
         return ok({
           comments: fakeDb.comments
-            .filter((comment) => !comment.resolved)
+            .filter((comment) => !comment.isResolved)
             .map((comment) => ({
               ...toThread(comment),
               targetTitle: "Slow web",
@@ -106,7 +106,11 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
         const id = Number(url.split("/").pop());
         const piece = fakeDb.pieces.find((item) => item.id === id);
         return piece
-          ? ok({ ...piece, hasImage: false, createdAt: "2026-12-08T10:00:00Z" })
+          ? ok({
+              ...piece,
+              isImageAvailable: false,
+              createdAt: "2026-12-08T10:00:00Z"
+            })
           : Promise.reject(new Error("not found"));
       }
       if (url === "/v1/users/me") {
@@ -190,8 +194,8 @@ jest.mock("~community/common/utils/axiosInterceptor", () => ({
             (item) => item.id === Number(url.split("/")[3])
           );
           if (!comment) return Promise.reject(new Error("not found"));
-          comment.resolved = url.endsWith("/resolve");
-          return ok({ id: comment.id, resolved: comment.resolved });
+          comment.isResolved = url.endsWith("/resolve");
+          return ok({ id: comment.id, isResolved: comment.isResolved });
         }
         const id = Number(url.split("/").pop());
         if (url.startsWith("/v1/projects/")) {
@@ -785,7 +789,7 @@ describe("WorkspaceShell", () => {
       pieceId: null,
       quote: "The room where nothing is for sale.",
       body: "Check the exact quote",
-      resolved: false,
+      isResolved: false,
       replies: [{ id: 501, body: "Found it" }]
     });
     useWorkspaceStore.getState().openTab({
@@ -824,7 +828,7 @@ describe("WorkspaceShell", () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Resolve" }));
-    await waitFor(() => expect(fakeDb.comments[0].resolved).toBe(true));
+    await waitFor(() => expect(fakeDb.comments[0].isResolved).toBe(true));
     expect(await screen.findByText("Comment resolved")).toBeInTheDocument();
     await waitFor(() =>
       expect(
@@ -866,7 +870,7 @@ describe("WorkspaceShell", () => {
       pieceId: null,
       quote: "Commented passage.",
       body: "Tighten this",
-      resolved: false,
+      isResolved: false,
       replies: []
     });
     useWorkspaceStore.getState().openTab({

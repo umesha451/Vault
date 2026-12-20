@@ -16,7 +16,7 @@ import {
 import { ToastType } from "~community/common/enums/ToastType";
 import useToast from "~community/common/hooks/useToast";
 import useTranslator from "~community/common/hooks/useTranslator";
-import { ApiErrorResponse } from "~community/common/types/CommonTypes";
+import { getMessageKey } from "~community/common/utils/apiErrors";
 
 const getDescriptionKey = (messageKey: string): string => {
   switch (messageKey) {
@@ -53,15 +53,13 @@ const useApiErrorToast = (): ((error: AxiosError) => void) => {
 
   return useCallback(
     (error: AxiosError) => {
-      const data = error.response && (error.response.data as ApiErrorResponse);
-      const messageKey =
-        data && data.results && data.results[0]
-          ? data.results[0].messageKey
-          : "";
+      const messageKey = getMessageKey(error);
       setToastMessage({
         toastType: ToastType.ERROR,
         title: translateText(["genericTitle"]),
-        description: translateText([getDescriptionKey(messageKey)])
+        description: translateText([
+          messageKey ? getDescriptionKey(messageKey) : "genericDescription"
+        ])
       });
     },
     [setToastMessage, translateText]

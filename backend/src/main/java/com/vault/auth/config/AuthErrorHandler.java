@@ -47,7 +47,9 @@ public class AuthErrorHandler implements AuthenticationEntryPoint, AccessDeniedH
 
 	private void write(HttpServletResponse response, HttpStatus status, MessageConstant messageConstant)
 			throws IOException {
-		ErrorResponseDto error = new ErrorResponseDto(messageConstant.name(), messageResolver.resolve(messageConstant));
+		ErrorResponseDto error = new ErrorResponseDto();
+		error.setMessageKey(messageConstant.name());
+		error.setMessage(messageResolver.resolve(messageConstant));
 		response.setStatus(status.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		response.setCharacterEncoding(StandardCharsets.UTF_8.name());

@@ -16,17 +16,16 @@ import useNewArticle from "~community/workspace/hooks/useNewArticle";
 import useSignOutOfWorkspace from "~community/workspace/hooks/useSignOutOfWorkspace";
 import { useWorkspaceStore } from "~community/workspace/store/workspaceStore";
 
-const getInitials = (name: string): string =>
-  name
-    .split(" ")
-    .filter((part) => part.length > 0)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
-
 const LeftNav: FC = () => {
   const translateText = useTranslator("workspaceModule", "nav");
   const formText = useTranslator("projectModule", "projectNameForm");
+  const getInitials = (name: string): string =>
+    name
+      .split(" ")
+      .filter((part) => part.length > 0)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join("");
   const showErrorToast = useApiErrorToast();
   const isNavCollapsed = useWorkspaceStore((state) => state.isNavCollapsed);
   const isCreatingProject = useWorkspaceStore(

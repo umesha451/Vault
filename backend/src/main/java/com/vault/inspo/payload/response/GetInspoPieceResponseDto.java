@@ -25,7 +25,7 @@ public class GetInspoPieceResponseDto {
 	private String excerpt;
 
 	/** True when the image can be fetched from GET /v1/inspo/pieces/{id}/image. */
-	private Boolean hasImage;
+	private Boolean isImageAvailable;
 
 	private OffsetDateTime createdAt;
 

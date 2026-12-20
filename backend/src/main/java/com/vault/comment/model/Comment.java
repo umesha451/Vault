@@ -57,7 +57,7 @@ public class Comment {
 	private String body;
 
 	@Column(name = "resolved", nullable = false)
-	private Boolean resolved = false;
+	private Boolean isResolved = false;
 
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
@@ -96,12 +96,12 @@ public class Comment {
 	}
 
 	public void resolve() {
-		this.resolved = true;
+		this.isResolved = true;
 	}
 
 	/** Undo of resolve. */
 	public void reopen() {
-		this.resolved = false;
+		this.isResolved = false;
 	}
 
 }

@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Service
@@ -27,8 +26,6 @@ public class GetArticleServiceImpl implements GetArticleService {
 
 	private final CurrentUserService currentUserService;
 
-	private final JsonMapper jsonMapper;
-
 	@Override
 	@Transactional(readOnly = true)
 	public ResponseEntityDto getArticle(Long id) {
@@ -40,9 +37,6 @@ public class GetArticleServiceImpl implements GetArticleService {
 			.orElseThrow(() -> new EntityNotFoundException(ArticleMessageConstant.ARTICLE_ERROR_ARTICLE_NOT_FOUND));
 
 		GetArticleResponseDto response = articleMapper.articleToGetArticleResponseDto(article);
-		if (article.getContentJson() != null) {
-			response.setContentJson(jsonMapper.readTree(article.getContentJson()));
-		}
 
 		log.info("getArticle: execution ended");
 		return new ResponseEntityDto(false, response);

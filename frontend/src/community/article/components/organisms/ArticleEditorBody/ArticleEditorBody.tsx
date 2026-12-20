@@ -39,24 +39,6 @@ interface DraftRecovery {
   initialContent: JSONContent | null;
 }
 
-/** Decides once, when the article opens, whether a local draft goes back in. */
-const getDraftRecovery = (article: Article): DraftRecovery => {
-  const stored = useArticleDraftStore.getState().draftsByArticleId[article.id];
-  const draft = stored ? stored : null;
-  const resolution = resolveArticleDraft(article, draft);
-  const isRestored = draft !== null && resolution === DraftResolution.RESTORE;
-  return {
-    resolution,
-    draft,
-    initialTitle:
-      isRestored && typeof draft.title === "string"
-        ? draft.title
-        : article.title,
-    initialContent:
-      isRestored && draft.contentJson ? draft.contentJson : article.contentJson
-  };
-};
-
 interface Props {
   article: Article;
   /** Mirrors the toolbar's comments toggle. */
@@ -68,7 +50,27 @@ const ArticleEditorBody: FC<Props> = ({ article, showComments }) => {
   const translateText = useTranslator("articleModule", "editor");
   const draftText = useTranslator("articleModule", "draft");
   const { setToastMessage } = useToast();
-  const [recovery] = useState(() => getDraftRecovery(article));
+  /** Decides once, when the article opens, whether a local draft goes back in. */
+  const getDraftRecovery = (): DraftRecovery => {
+    const stored =
+      useArticleDraftStore.getState().draftsByArticleId[article.id];
+    const draft = stored ? stored : null;
+    const resolution = resolveArticleDraft(article, draft);
+    const isRestored = draft !== null && resolution === DraftResolution.RESTORE;
+    return {
+      resolution,
+      draft,
+      initialTitle:
+        isRestored && typeof draft.title === "string"
+          ? draft.title
+          : article.title,
+      initialContent:
+        isRestored && draft.contentJson
+          ? draft.contentJson
+          : article.contentJson
+    };
+  };
+  const [recovery] = useState(getDraftRecovery);
   const [title, setTitle] = useState(recovery.initialTitle);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const { scheduleSave } = useArticleAutosave(article.id, article.updatedAt);

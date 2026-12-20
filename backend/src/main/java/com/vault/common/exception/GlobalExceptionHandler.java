@@ -88,7 +88,9 @@ public class GlobalExceptionHandler {
 	private ResponseEntity<ResponseEntityDto> buildResponse(HttpStatus status, MessageConstant messageConstant,
 			Object... args) {
 		String message = messageResolver.resolve(messageConstant, args);
-		ErrorResponseDto error = new ErrorResponseDto(messageConstant.name(), message);
+		ErrorResponseDto error = new ErrorResponseDto();
+		error.setMessageKey(messageConstant.name());
+		error.setMessage(message);
 		return new ResponseEntity<>(new ResponseEntityDto(true, error), status);
 	}
 

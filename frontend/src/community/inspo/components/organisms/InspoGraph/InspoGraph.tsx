@@ -40,7 +40,7 @@ const InspoGraph: FC<Props> = ({
   // Lay out in the box's real size, so labels keep apart when the panel is narrow or short.
   useEffect(() => {
     const box = boxRef.current;
-    if (!box || typeof ResizeObserver === "undefined") return;
+    if (!box || !("ResizeObserver" in window)) return;
     const observer = new ResizeObserver(([entry]) => {
       const next = {
         width: Math.round(entry.contentRect.width),

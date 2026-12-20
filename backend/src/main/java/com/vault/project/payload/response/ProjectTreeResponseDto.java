@@ -1,35 +1,39 @@
 package com.vault.project.payload.response;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.List;
 
 @Getter
-@AllArgsConstructor
+@Setter
+@NoArgsConstructor
 public class ProjectTreeResponseDto {
 
-	private final List<ProjectTreeProjectDto> projects;
+	private List<ProjectTreeProjectDto> projects;
 
 	@Getter
-	@AllArgsConstructor
+	@Setter
+	@NoArgsConstructor
 	public static class ProjectTreeProjectDto {
 
-		private final Long id;
+		private Long id;
 
-		private final String name;
+		private String name;
 
-		private final List<ProjectTreeArticleDto> articles;
+		private List<ProjectTreeArticleDto> articles;
 
 	}
 
 	@Getter
-	@AllArgsConstructor
+	@Setter
+	@NoArgsConstructor
 	public static class ProjectTreeArticleDto {
 
-		private final Long id;
+		private Long id;
 
-		private final String title;
+		private String title;
 
 	}
 

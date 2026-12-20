@@ -25,7 +25,10 @@ public class ResponseEntityDto {
 	}
 
 	public ResponseEntityDto(String message, boolean isError) {
-		this(isError, new MessageResponseDto(message));
+		this.status = isError ? STATUS_UNSUCCESSFUL : STATUS_SUCCESSFUL;
+		MessageResponseDto messageResponse = new MessageResponseDto();
+		messageResponse.setMessage(message);
+		this.results = List.of(messageResponse);
 	}
 
 }

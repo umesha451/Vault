@@ -128,7 +128,7 @@ const InspoPieceView: FC<Props> = ({
         />
       )}
 
-      {piece.hasImage && (
+      {piece.isImageAvailable && (
         // A same-session API image; next/image would need the API host in its config.
         // eslint-disable-next-line @next/next/no-img-element
         <img

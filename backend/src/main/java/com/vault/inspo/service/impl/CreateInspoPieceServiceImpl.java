@@ -13,6 +13,7 @@ import com.vault.inspo.payload.request.CreateInspoPieceRequestDto;
 import com.vault.inspo.payload.response.CreateInspoPieceResponseDto;
 import com.vault.inspo.repository.InspoPieceDao;
 import com.vault.inspo.service.CreateInspoPieceService;
+import com.vault.inspo.type.InspoImageType;
 import com.vault.inspo.type.InspoPieceType;
 import com.vault.project.constant.ProjectMessageConstant;
 import com.vault.project.model.Project;
@@ -26,15 +27,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Map;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class CreateInspoPieceServiceImpl implements CreateInspoPieceService {
-
-	private static final Map<String, String> IMAGE_EXTENSIONS = Map.of("image/png", "png", "image/jpeg", "jpg",
-			"image/gif", "gif", "image/webp", "webp");
 
 	private final InspoPieceDao inspoPieceDao;
 
@@ -73,8 +70,8 @@ public class CreateInspoPieceServiceImpl implements CreateInspoPieceService {
 			title = preview.title();
 			siteName = isBlank(siteName) ? preview.siteName() : siteName;
 		}
-		String fileKey = hasFile ? fileStorage.store(file.getInputStream(), IMAGE_EXTENSIONS.get(file.getContentType()))
-				: null;
+		String fileKey = hasFile ? fileStorage.store(file.getInputStream(),
+				InspoImageType.fromContentType(file.getContentType()).getExtension()) : null;
 
 		InspoPiece piece = InspoPiece.create(project, requestDto.getType(), title, requestDto.getSourceUrl(), siteName,
 				requestDto.getExcerpt(), fileKey);
@@ -85,7 +82,7 @@ public class CreateInspoPieceServiceImpl implements CreateInspoPieceService {
 		return new ResponseEntityDto(false, response);
 	}
 
-	private static boolean isBlank(String value) {
+	private boolean isBlank(String value) {
 		return value == null || value.isBlank();
 	}
 
@@ -97,7 +94,7 @@ public class CreateInspoPieceServiceImpl implements CreateInspoPieceService {
 		if (hasFile && !type.acceptsFile()) {
 			throw new ValidationException(InspoMessageConstant.INSPO_ERROR_FILE_NOT_ALLOWED);
 		}
-		if (hasFile && !IMAGE_EXTENSIONS.containsKey(file.getContentType())) {
+		if (hasFile && InspoImageType.fromContentType(file.getContentType()) == null) {
 			throw new ValidationException(InspoMessageConstant.INSPO_ERROR_UNSUPPORTED_IMAGE_TYPE);
 		}
 	}

@@ -32,8 +32,10 @@ public class GetCommentThreadServiceImpl implements GetCommentThreadService {
 		log.info("getCommentThread: execution started");
 
 		User currentUser = currentUserService.getCurrentUser();
-		Comment comment = commentDao.findOwnedComment(id, currentUser.getId())
-			.orElseThrow(() -> new EntityNotFoundException(CommentMessageConstant.COMMENT_ERROR_COMMENT_NOT_FOUND));
+		Comment comment = commentDao.findOwnedComment(id, currentUser.getId());
+		if (comment == null) {
+			throw new EntityNotFoundException(CommentMessageConstant.COMMENT_ERROR_COMMENT_NOT_FOUND);
+		}
 		CommentThreadResponseDto response = commentMapper.commentToCommentThreadResponseDto(comment);
 
 		log.info("getCommentThread: execution ended");

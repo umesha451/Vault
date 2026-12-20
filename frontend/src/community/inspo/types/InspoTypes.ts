@@ -36,7 +36,7 @@ export interface InspoPiece {
   /** Site name read from the link when the piece was added; null for older pieces. */
   siteName: string | null;
   excerpt: string | null;
-  hasImage: boolean;
+  isImageAvailable: boolean;
   createdAt: string;
 }
 

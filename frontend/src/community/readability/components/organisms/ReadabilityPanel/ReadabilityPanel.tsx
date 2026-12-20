@@ -21,15 +21,6 @@ const SQUARE_CLASS: Record<IssueKind, string> = {
   [IssueKind.PASSIVE]: "bg-issue-off"
 };
 
-const SENTENCE_KINDS = [IssueKind.VERY_HARD, IssueKind.HARD];
-
-const getVerdictKey = (grade: number): string => {
-  if (grade <= GREAT_GRADE) return "verdictGreat";
-  if (grade <= TARGET_GRADE) return "verdictGood";
-  if (grade < VERY_HARD_GRADE) return "verdictFair";
-  return "verdictHard";
-};
-
 interface Props {
   /** Article shown in the editor, or null when none is open. */
   articleId: number | null;
@@ -43,6 +34,13 @@ const ReadabilityPanel: FC<Props> = ({ articleId, isHighlightOn }) => {
   const issueText = useTranslator("readabilityModule", "issues");
   const fixText = useTranslator("readabilityModule", "fixes");
   const report = useReadabilityReport(articleId);
+
+  const getVerdictKey = (grade: number): string => {
+    if (grade <= GREAT_GRADE) return "verdictGreat";
+    if (grade <= TARGET_GRADE) return "verdictGood";
+    if (grade < VERY_HARD_GRADE) return "verdictFair";
+    return "verdictHard";
+  };
 
   const getFix = (example: IssueExample): string => {
     switch (example.kind) {
@@ -68,7 +66,7 @@ const ReadabilityPanel: FC<Props> = ({ articleId, isHighlightOn }) => {
   };
 
   const getCount = (issue: IssueSummary, sentences: number): string =>
-    SENTENCE_KINDS.includes(issue.kind)
+    [IssueKind.VERY_HARD, IssueKind.HARD].includes(issue.kind)
       ? translateText(["countOfSentences"], {
           count: issue.count,
           total: sentences

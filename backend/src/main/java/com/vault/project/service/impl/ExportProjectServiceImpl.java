@@ -1,5 +1,7 @@
 package com.vault.project.service.impl;
 
+import com.vault.article.constant.ArticleConstants;
+import com.vault.project.constant.ProjectConstants;
 import com.vault.article.markdown.ArticleMarkdownWriter;
 import com.vault.common.exception.EntityNotFoundException;
 import com.vault.project.constant.ProjectMessageConstant;
@@ -27,10 +29,6 @@ import java.util.zip.ZipOutputStream;
 @Service
 @RequiredArgsConstructor
 public class ExportProjectServiceImpl implements ExportProjectService {
-
-	private static final String MARKDOWN_EXTENSION = ".md";
-
-	private static final String ZIP_EXTENSION = ".zip";
 
 	private final ProjectDao projectDao;
 
@@ -63,7 +61,8 @@ public class ExportProjectServiceImpl implements ExportProjectService {
 		zip.close();
 
 		ExportProjectResponseDto response = new ExportProjectResponseDto();
-		response.setFileName(articleMarkdownWriter.fileNameStem(rows.getFirst().getProjectName()) + ZIP_EXTENSION);
+		response.setFileName(
+				articleMarkdownWriter.fileNameStem(rows.getFirst().getProjectName()) + ProjectConstants.ZIP_EXTENSION);
 		response.setZip(bytes.toByteArray());
 
 		log.info("exportProject: execution ended");
@@ -73,10 +72,10 @@ public class ExportProjectServiceImpl implements ExportProjectService {
 	/** Two articles with the same title get "title.md" and "title-2.md". */
 	private String uniqueFileName(String title, Set<String> usedNames) {
 		String stem = articleMarkdownWriter.fileNameStem(title);
-		String name = stem + MARKDOWN_EXTENSION;
+		String name = stem + ArticleConstants.MARKDOWN_EXTENSION;
 		int copy = 2;
 		while (!usedNames.add(name)) {
-			name = stem + "-" + copy + MARKDOWN_EXTENSION;
+			name = stem + "-" + copy + ArticleConstants.MARKDOWN_EXTENSION;
 			copy++;
 		}
 		return name;

@@ -56,22 +56,26 @@ public class ProjectRepositoryImpl implements ProjectRepository {
 					criteriaBuilder.asc(project.get(Project_.id)), criteriaBuilder.asc(article.get(Article_.createdAt)),
 					criteriaBuilder.asc(article.get(Article_.id)));
 
-		List<Tuple> rows = entityManager.createQuery(query).getResultList();
-		return toTree(rows);
-	}
-
-	private ProjectTreeResponseDto toTree(List<Tuple> rows) {
 		Map<Long, ProjectTreeProjectDto> projects = new LinkedHashMap<>();
-		for (Tuple row : rows) {
-			ProjectTreeProjectDto projectDto = projects.computeIfAbsent(row.get(PROJECT_ID, Long.class),
-					id -> new ProjectTreeProjectDto(id, row.get(PROJECT_NAME, String.class), new ArrayList<>()));
+		for (Tuple row : entityManager.createQuery(query).getResultList()) {
+			ProjectTreeProjectDto projectDto = projects.computeIfAbsent(row.get(PROJECT_ID, Long.class), id -> {
+				ProjectTreeProjectDto newProject = new ProjectTreeProjectDto();
+				newProject.setId(id);
+				newProject.setName(row.get(PROJECT_NAME, String.class));
+				newProject.setArticles(new ArrayList<>());
+				return newProject;
+			});
 			Long articleId = row.get(ARTICLE_ID, Long.class);
 			if (articleId != null) {
-				projectDto.getArticles()
-					.add(new ProjectTreeArticleDto(articleId, row.get(ARTICLE_TITLE, String.class)));
+				ProjectTreeArticleDto articleDto = new ProjectTreeArticleDto();
+				articleDto.setId(articleId);
+				articleDto.setTitle(row.get(ARTICLE_TITLE, String.class));
+				projectDto.getArticles().add(articleDto);
 			}
 		}
-		return new ProjectTreeResponseDto(new ArrayList<>(projects.values()));
+		ProjectTreeResponseDto response = new ProjectTreeResponseDto();
+		response.setProjects(new ArrayList<>(projects.values()));
+		return response;
 	}
 
 	@Override

@@ -37,8 +37,10 @@ public class CreateCommentReplyServiceImpl implements CreateCommentReplyService 
 		log.info("createCommentReply: execution started");
 
 		User currentUser = currentUserService.getCurrentUser();
-		Comment comment = commentDao.findOwnedComment(commentId, currentUser.getId())
-			.orElseThrow(() -> new EntityNotFoundException(CommentMessageConstant.COMMENT_ERROR_COMMENT_NOT_FOUND));
+		Comment comment = commentDao.findOwnedComment(commentId, currentUser.getId());
+		if (comment == null) {
+			throw new EntityNotFoundException(CommentMessageConstant.COMMENT_ERROR_COMMENT_NOT_FOUND);
+		}
 		CommentReply reply = comment.addReply(currentUser.getId(), requestDto.getBody());
 
 		CommentReply savedReply = commentReplyDao.saveAndFlush(reply);

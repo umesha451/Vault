@@ -73,13 +73,13 @@ class CommentControllerIntegrationTest {
 
 		mockMvc.perform(patch("/v1/comments/" + commentId + "/resolve"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.results[0].resolved").value(true));
+			.andExpect(jsonPath("$.results[0].isResolved").value(true));
 		mockMvc.perform(get("/v1/comments").param("projectId", projectId.toString()))
 			.andExpect(jsonPath("$.results[0].comments", hasSize(0)));
 
 		mockMvc.perform(patch("/v1/comments/" + commentId + "/reopen"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.results[0].resolved").value(false));
+			.andExpect(jsonPath("$.results[0].isResolved").value(false));
 		mockMvc.perform(get("/v1/comments").param("projectId", projectId.toString()))
 			.andExpect(jsonPath("$.results[0].comments", hasSize(1)));
 	}

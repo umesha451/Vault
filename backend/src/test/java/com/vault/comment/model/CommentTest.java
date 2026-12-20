@@ -23,7 +23,7 @@ class CommentTest {
 		assertThat(comment.getTarget()).isEqualTo(CommentTarget.ARTICLE);
 		assertThat(comment.getQuote()).isEqualTo("a passage");
 		assertThat(comment.getBody()).isEqualTo("Check this");
-		assertThat(comment.getResolved()).isFalse();
+		assertThat(comment.getIsResolved()).isFalse();
 	}
 
 	@Test
@@ -44,13 +44,13 @@ class CommentTest {
 
 		CommentReply reply = comment.addReply(2L, " second ");
 		comment.resolve();
-		assertThat(comment.getResolved()).isTrue();
+		assertThat(comment.getIsResolved()).isTrue();
 		comment.reopen();
 
 		assertThat(comment.getReplies()).containsExactly(reply);
 		assertThat(reply.getBody()).isEqualTo("second");
 		assertThat(reply.getComment()).isSameAs(comment);
-		assertThat(comment.getResolved()).isFalse();
+		assertThat(comment.getIsResolved()).isFalse();
 	}
 
 }

@@ -78,7 +78,7 @@ class InspoControllerIntegrationTest {
 			.andExpect(jsonPath("$.results[0].title").value("Slow web manifesto"))
 			.andExpect(jsonPath("$.results[0].sourceUrl").value("https://example.com/slow"))
 			.andExpect(jsonPath("$.results[0].projectId").value(projectId))
-			.andExpect(jsonPath("$.results[0].hasImage").value(false));
+			.andExpect(jsonPath("$.results[0].isImageAvailable").value(false));
 	}
 
 	@Test
@@ -87,7 +87,8 @@ class InspoControllerIntegrationTest {
 		Integer pieceId = createPiece(pieceRequest("IMAGE", "Moodboard")
 			.file(new MockMultipartFile("file", "mood.png", "image/png", PNG_BYTES)));
 
-		mockMvc.perform(get("/v1/inspo/pieces/" + pieceId)).andExpect(jsonPath("$.results[0].hasImage").value(true));
+		mockMvc.perform(get("/v1/inspo/pieces/" + pieceId))
+			.andExpect(jsonPath("$.results[0].isImageAvailable").value(true));
 		mockMvc.perform(get("/v1/inspo/pieces/" + pieceId + "/image"))
 			.andExpect(status().isOk())
 			.andExpect(content().contentType(MediaType.IMAGE_PNG))

@@ -1,29 +1,32 @@
 package com.vault.inspo.payload.response;
 
 import com.vault.inspo.type.InspoPieceType;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.List;
 
 /** Pieces for the Inspo graph. Linked pieces connect to the article hub. */
 @Getter
-@AllArgsConstructor
+@Setter
+@NoArgsConstructor
 public class InspoGraphResponseDto {
 
-	private final List<InspoGraphNodeDto> nodes;
+	private List<InspoGraphNodeDto> nodes;
 
 	@Getter
-	@AllArgsConstructor
+	@Setter
+	@NoArgsConstructor
 	public static class InspoGraphNodeDto {
 
-		private final Long id;
+		private Long id;
 
-		private final InspoPieceType type;
+		private InspoPieceType type;
 
-		private final String title;
+		private String title;
 
-		private final Boolean isLinked;
+		private Boolean isLinked;
 
 	}
 

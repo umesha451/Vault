@@ -1,14 +1,16 @@
 package com.vault.comment.payload.response;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
-@AllArgsConstructor
+@Setter
+@NoArgsConstructor
 public class ReopenCommentResponseDto {
 
-	private final Long id;
+	private Long id;
 
-	private final Boolean resolved;
+	private Boolean isResolved;
 
 }

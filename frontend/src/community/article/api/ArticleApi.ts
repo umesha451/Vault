@@ -127,7 +127,7 @@ const deleteArticle = async (id: number): Promise<AcknowledgementResponse> => {
 };
 
 export const useDeleteArticle = (
-  onSuccess: () => void,
+  onSuccess: (articleId: number) => void,
   onError: (error: AxiosError) => void
 ): UseMutationResult<AcknowledgementResponse, AxiosError, number> => {
   const queryClient = useQueryClient();
@@ -137,7 +137,7 @@ export const useDeleteArticle = (
     onSuccess: async (_, id) => {
       await queryClient.invalidateQueries({ queryKey: projectQueryKeys.ALL });
       queryClient.removeQueries({ queryKey: articleQueryKeys.DETAIL(id) });
-      onSuccess();
+      onSuccess(id);
     },
     onError
   });
