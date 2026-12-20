@@ -85,9 +85,13 @@ access the code alone can't provide (hosting, backups).
 
 ### FR-13 Grade and save status always in the tab bar (P0) ✅
 
-### FR-14 Highlight-colour and comments toggles (P1) 🟡
+### FR-14 Highlight-colour and comments toggles (P1) ✅
 - [x] Highlight toggle turns article highlights off; comments toggle hides bubbles and threads
-- [ ] Highlight toggle also turns the report's colour squares off (labels stay) — component test
+- [x] Highlight toggle also turns the report's colour squares off (labels stay) — component test
+      `ReadabilityPanel.test.tsx` (all five kinds; labels, counts and fixes stay) and the toolbar toggle
+      round trip in `WorkspaceShell.test.tsx`; both fail if the panel ignores the toggle. Browser:
+      squares red/yellow/purple/blue → all `--color-issue-off` — `design/fr14-highlights-on.png`,
+      `design/fr14-highlights-off.png`
 
 ### FR-15 Focus mode (P1) ✅
 

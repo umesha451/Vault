@@ -636,6 +636,23 @@ describe("WorkspaceShell", () => {
     expect(
       screen.getByText("really", { selector: ".highlights-off .hl-blue" })
     ).toBeInTheDocument();
+    // The report's colour squares follow the same toggle; the labels stay.
+    expect(screen.getByText("Simpler word").previousElementSibling).toHaveClass(
+      "bg-issue-off"
+    );
+    expect(
+      screen.getByText("Adverbs and weakeners").previousElementSibling
+    ).toHaveClass("bg-issue-off");
+
+    await user.click(
+      screen.getByRole("button", { name: "Show highlight colours" })
+    );
+    expect(screen.getByText("Simpler word").previousElementSibling).toHaveClass(
+      "bg-issue-purple"
+    );
+    expect(
+      screen.getByText("Adverbs and weakeners").previousElementSibling
+    ).toHaveClass("bg-issue-blue");
   });
 
   it("adds an excerpt to Inspo, opens it from the graph and inserts it into the article", async () => {
