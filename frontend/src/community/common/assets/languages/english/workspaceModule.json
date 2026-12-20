@@ -11,7 +11,8 @@
     "articleCount_one": "{{count}} article",
     "articleCount_other": "{{count}} articles",
     "loadFailed": "Projects could not be loaded.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "account": "Account settings for {{name}}"
   },
   "editor": {
     "label": "Editor",
@@ -62,5 +63,24 @@
     "invalidDescription": "Vault saves web pages with an http or https address.",
     "noProjectTitle": "Create a project in Vault first, then try again.",
     "openVault": "Open Vault"
+  },
+  "account": {
+    "title": "Account",
+    "name": "Name",
+    "email": "Email",
+    "exportTitle": "Keep a copy of your work",
+    "exportDescription": "Download any project or article as Markdown from its ⋯ menu in the project list.",
+    "deleteTitle": "Delete account",
+    "deleteDescription": "This deletes your account and everything in it: every project, article, Inspo piece, comment and uploaded file. It cannot be undone.",
+    "password": "Your password",
+    "passwordHint": "Enter it to confirm it is you.",
+    "passwordRequired": "Enter your password.",
+    "wrongPassword": "The password is incorrect.",
+    "deleteButton": "Delete account",
+    "confirmTitle": "Delete your account?",
+    "confirmDescription": "All your projects, articles, Inspo and comments will be deleted for good.",
+    "confirm": "Delete everything",
+    "cancel": "Cancel",
+    "back": "Back to Vault"
   }
 }

@@ -5,7 +5,8 @@
   "signIn": {
     "title": "Sign in",
     "noAccount": "Invited to the beta?",
-    "signUpLink": "Create your account"
+    "signUpLink": "Create your account",
+    "accountDeleted": "Your account and all its data were deleted."
   },
   "signUp": {
     "title": "Create your account",

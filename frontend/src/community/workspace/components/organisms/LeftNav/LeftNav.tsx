@@ -1,7 +1,10 @@
 import { FC } from "react";
 
+import Link from "next/link";
+
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
+import { ROUTES } from "~community/common/constants/routes";
 import { IconName } from "~community/common/enums/IconName";
 import useApiErrorToast from "~community/common/hooks/useApiErrorToast";
 import useTranslator from "~community/common/hooks/useTranslator";
@@ -144,9 +147,13 @@ const LeftNav: FC = () => {
           >
             {getInitials(user.name)}
           </div>
-          <span className="min-w-0 flex-1 truncate text-text-soft">
+          <Link
+            href={ROUTES.ACCOUNT}
+            aria-label={translateText(["account"], { name: user.name })}
+            className="min-w-0 flex-1 truncate rounded-md text-text-soft no-underline hover:text-text"
+          >
             {user.name}
-          </span>
+          </Link>
           <button
             type="button"
             onClick={() => signOut.mutate()}

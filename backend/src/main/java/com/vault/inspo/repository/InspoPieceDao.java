@@ -16,4 +16,9 @@ public interface InspoPieceDao extends JpaRepository<InspoPiece, Long>, InspoPie
 	/** Every piece of a project that has an uploaded file, hidden ones included. */
 	List<InspoPiece> findAllByProject_IdAndFileKeyIsNotNull(Long projectId);
 
+	/**
+	 * Every piece of a user's projects that has an uploaded file, hidden ones included.
+	 */
+	List<InspoPiece> findAllByProject_OwnerIdAndFileKeyIsNotNull(Long ownerId);
+
 }
