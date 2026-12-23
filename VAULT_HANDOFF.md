@@ -30,7 +30,7 @@ the `{{ }}` holes and `<sc-if>/<sc-for>` tags are template syntax, not productio
 - Narrow screens (<900px): panels stack.
 
 ### Design tokens
-- Colours: bg `#121117` · panels `#15141B` · nav `#17161D` · cards `#1A1921` · borders `#26242E`/`#2A2833` · text `#E6E3EE` · strong `#F1EEF7` · muted `#9A96A8` · faint `#8E8A9D` (≥4.5:1) · accent `#A78BFA` · accent bg `#2A2240` · primary button `#6D4AE8` (white text).
+- Colours (dark theme; the light values are in `frontend/src/styles/globals.css`): bg `#121117` · panels `#15141B` · nav `#17161D` · cards `#1A1921` · borders `#26242E`/`#2A2833` · text `#E6E3EE` · strong `#F1EEF7` · muted `#9A96A8` · faint `#8E8A9D` (≥4.5:1) · accent `#A78BFA` · accent bg `#2A2240` · primary button `#6D4AE8` (white text).
 - Highlights: yellow `rgba(234,179,8,.20)` · red `rgba(239,68,68,.20)` · purple `rgba(167,139,250,.30)` · blue `rgba(96,165,250,.20)`.
 - Type: UI **Inter** (400/500/600); article **Charter** (open-source "Charter" webfont, npm `charter-webfont`). Scale: 12 / 13 / 14 / 18 / 24 / 36 px. Article column ≤ 680px, line-height 1.8.
 - Icons: stroke SVG (1.8–2px), no emoji. Icon buttons 32px, radius 8. Focus ring 2px `#A78BFA`.

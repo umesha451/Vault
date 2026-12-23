@@ -56,6 +56,13 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
       <path d="M8.3 7 15.6 7M7.3 8.2l3.5 7.6M16.9 9.3l-3.6 6.6" />
     </>
   ),
+  [IconName.SUN]: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </>
+  ),
+  [IconName.MOON]: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
   [IconName.CHEVRON_RIGHT]: <path d="m9 18 6-6-6-6" />,
   [IconName.CHEVRON_DOWN]: <path d="m6 9 6 6 6-6" />,
   [IconName.HEADING]: <path d="M6 4v16M18 4v16M6 12h12" />,

@@ -154,7 +154,7 @@ const ArticleComments: FC<Props> = ({
           className="z-20"
         >
           {pendingRange ? (
-            <div className="w-72 rounded-xl border border-divider bg-row-hover p-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)]">
+            <div className="w-72 rounded-xl border border-divider bg-popover p-3 shadow-popover">
               <CommentComposer
                 id={`new-comment-${articleId}`}
                 isPending={createComment.isPending}
@@ -166,7 +166,7 @@ const ArticleComments: FC<Props> = ({
             <button
               type="button"
               onClick={handleStartComment}
-              className="flex min-h-8 items-center gap-1.5 rounded-lg border border-divider bg-row-hover px-3 font-sans text-label text-text shadow-[0_8px_24px_rgba(0,0,0,0.4)] hover:border-accent"
+              className="flex min-h-8 items-center gap-1.5 rounded-lg border border-divider bg-popover px-3 font-sans text-label text-text shadow-floating hover:border-accent"
             >
               <Icon name={IconName.COMMENT} size={14} strokeWidth={2} />
               {translateText(["addComment"])}

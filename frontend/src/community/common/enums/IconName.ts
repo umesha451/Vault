@@ -19,5 +19,7 @@ export enum IconName {
   LINK = "LINK",
   LIST_BULLETED = "LIST_BULLETED",
   LIST_NUMBERED = "LIST_NUMBERED",
-  QUOTE = "QUOTE"
+  QUOTE = "QUOTE",
+  SUN = "SUN",
+  MOON = "MOON"
 }

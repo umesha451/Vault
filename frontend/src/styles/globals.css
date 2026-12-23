@@ -37,64 +37,84 @@
   line-gap-override: 0%;
 }
 
-/* Vault design tokens (VAULT_HANDOFF.md). Components use these, never literals. */
+/* Vault design tokens (VAULT_HANDOFF.md). Components use these, never literals.
+   Each colour is light-dark(light value, dark value); color-scheme on :root picks one. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
   --color-transparent: transparent;
 
-  --color-bg: #121117;
-  --color-panel: #15141b;
-  --color-nav: #17161d;
-  --color-card: #1a1921;
-  --color-border: #26242e;
-  --color-border-strong: #2a2833;
-  --color-divider: #2e2b38;
-  --color-hover: #221f2b;
-  --color-row-hover: #1e1c26;
+  --color-bg: light-dark(#fdfcfe, #121117);
+  --color-panel: light-dark(#f8f6fb, #15141b);
+  --color-nav: light-dark(#f4f2f8, #17161d);
+  --color-card: light-dark(#ffffff, #1a1921);
+  --color-border: light-dark(#e4e0ec, #26242e);
+  --color-border-strong: light-dark(#d8d3e3, #2a2833);
+  --color-divider: light-dark(#d8d3e3, #2e2b38);
+  --color-hover: light-dark(#e8e4f0, #221f2b);
+  --color-row-hover: light-dark(#ebe8f2, #1e1c26);
+  /* Dialogs, menus and toasts, the shadow under them and the page dimmed behind a dialog. */
+  --color-popover: light-dark(#ffffff, #1e1c26);
+  --color-shadow: light-dark(rgba(43, 36, 74, 0.18), rgba(0, 0, 0, 0.5));
+  --color-scrim: light-dark(rgba(43, 36, 74, 0.35), rgba(0, 0, 0, 0.6));
 
-  --color-text: #e6e3ee;
-  --color-text-strong: #f1eef7;
-  --color-text-soft: #c9c5d4;
-  --color-text-article: #dedae8;
-  --color-text-muted: #9a96a8;
-  --color-text-faint: #8e8a9d;
+  --color-text: light-dark(#2b2833, #e6e3ee);
+  --color-text-strong: light-dark(#17151d, #f1eef7);
+  --color-text-soft: light-dark(#4a4656, #c9c5d4);
+  --color-text-article: light-dark(#2a2733, #dedae8);
+  --color-text-muted: light-dark(#5f5a6d, #9a96a8);
+  --color-text-faint: light-dark(#666174, #8e8a9d);
 
-  --color-accent: #a78bfa;
-  --color-accent-bg: #2a2240;
-  --color-accent-text: #d6cbff;
-  --color-accent-logo: #b9a4ff;
+  --color-accent: light-dark(#6d4ae8, #a78bfa);
+  --color-accent-bg: light-dark(#e6deff, #2a2240);
+  --color-accent-text: light-dark(#4c2fb8, #d6cbff);
+  --color-accent-logo: light-dark(#5b3bd0, #b9a4ff);
   --color-primary: #6d4ae8;
-  --color-danger: #f87171;
+  --color-danger: light-dark(#b42318, #f87171);
   --color-danger-strong: #b42318;
   --color-black: #000000;
 
-  --color-highlight-yellow: rgba(234, 179, 8, 0.2);
-  --color-highlight-red: rgba(239, 68, 68, 0.2);
-  --color-highlight-purple: rgba(167, 139, 250, 0.3);
-  --color-highlight-blue: rgba(96, 165, 250, 0.2);
+  --color-highlight-yellow: light-dark(
+    rgba(234, 179, 8, 0.3),
+    rgba(234, 179, 8, 0.2)
+  );
+  --color-highlight-red: light-dark(
+    rgba(239, 68, 68, 0.18),
+    rgba(239, 68, 68, 0.2)
+  );
+  --color-highlight-purple: light-dark(
+    rgba(139, 92, 246, 0.24),
+    rgba(167, 139, 250, 0.3)
+  );
+  --color-highlight-blue: light-dark(
+    rgba(59, 130, 246, 0.2),
+    rgba(96, 165, 250, 0.2)
+  );
 
   /* Inspo graph and piece tags. */
-  --color-graph-edge: #34313f;
-  --color-node: #8e8a9d;
-  --color-node-hover: #b5b1c2;
-  --color-node-label: #b5b1c2;
-  --color-dashed-border: #3a3646;
-  --color-tag-bg: #241f33;
-  --color-tag-text: #c4b5fd;
+  --color-graph-edge: light-dark(#cfc9dc, #34313f);
+  --color-node: light-dark(#8e8a9d, #8e8a9d);
+  --color-node-hover: light-dark(#5f5a6d, #b5b1c2);
+  --color-node-label: light-dark(#4a4656, #b5b1c2);
+  --color-dashed-border: light-dark(#c4bdd4, #3a3646);
+  --color-tag-bg: light-dark(#ece6ff, #241f33);
+  --color-tag-text: light-dark(#5b3bd0, #c4b5fd);
 
   /* Comments. */
-  --color-bubble-border: #3d3260;
-  --color-bubble-bg: #1e1a2b;
-  --color-quote-border: #4b3d78;
-  --color-comment-mark: rgba(167, 139, 250, 0.1);
+  --color-bubble-border: light-dark(#cabdf5, #3d3260);
+  --color-bubble-bg: light-dark(#f3efff, #1e1a2b);
+  --color-quote-border: light-dark(#b9a8f0, #4b3d78);
+  --color-comment-mark: light-dark(
+    rgba(109, 74, 232, 0.1),
+    rgba(167, 139, 250, 0.1)
+  );
 
   /* Colour squares in the Readability report. */
-  --color-issue-red: #e2604f;
-  --color-issue-yellow: #d9a93a;
-  --color-issue-purple: #a78bfa;
-  --color-issue-blue: #5b8def;
-  --color-issue-off: #4a4658;
+  --color-issue-red: light-dark(#d9432f, #e2604f);
+  --color-issue-yellow: light-dark(#c98f12, #d9a93a);
+  --color-issue-purple: light-dark(#8b5cf6, #a78bfa);
+  --color-issue-blue: light-dark(#3b74e0, #5b8def);
+  --color-issue-off: light-dark(#b9b3c6, #4a4658);
 
   --font-sans: "Inter", system-ui, sans-serif;
   --font-serif: Charter, "Bitstream Charter", Georgia, serif;
@@ -106,7 +126,24 @@
   --text-title: 24px;
   --text-display: 36px;
 
+  --shadow-popover: 0 16px 40px var(--color-shadow);
+  --shadow-floating: 0 8px 24px var(--color-shadow);
+
   --breakpoint-wide: 900px;
+}
+
+/* Follows the device unless a theme was chosen (data-theme, set by THEME_SCRIPT and useTheme).
+   Also themes native controls and scrollbars. */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme="LIGHT"] {
+  color-scheme: light;
+}
+
+:root[data-theme="DARK"] {
+  color-scheme: dark;
 }
 
 html,

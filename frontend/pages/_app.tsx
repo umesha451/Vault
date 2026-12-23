@@ -8,12 +8,14 @@ import type { AppProps } from "next/app";
 import Head from "next/head";
 
 import Toast from "~community/common/components/molecules/Toast/Toast";
+import useTheme from "~community/common/hooks/useTheme";
 import "~community/common/i18n/i18n";
 
 import "~styles/globals.css";
 
 const App = ({ Component, pageProps }: AppProps) => {
   const [queryClient] = useState(() => new QueryClient());
+  useTheme();
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -16,6 +16,15 @@
     "youtubeUrlRequired": "Add a YouTube video link.",
     "fileTooLarge": "The file is too large. The limit is 10 MB."
   },
+  "theme": {
+    "title": "Theme",
+    "hint": "System follows your device. The choice is kept on this browser.",
+    "LIGHT": "Light",
+    "DARK": "Dark",
+    "SYSTEM": "System",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
   "states": {
     "loading": "Loading…",
     "retry": "Try again"

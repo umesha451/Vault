@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import Icon from "~community/common/components/atoms/Icon/Icon";
 import IconButton from "~community/common/components/atoms/IconButton/IconButton";
+import ThemeToggle from "~community/common/components/molecules/ThemeToggle/ThemeToggle";
 import { ROUTES } from "~community/common/constants/routes";
 import { IconName } from "~community/common/enums/IconName";
 import useApiErrorToast from "~community/common/hooks/useApiErrorToast";
@@ -99,6 +100,7 @@ const LeftNav: FC = () => {
         <h1 className="m-0 flex-1 font-serif text-article font-semibold">
           {translateText(["appName"])}
         </h1>
+        <ThemeToggle />
         <IconButton label={translateText(["collapse"])} onClick={toggleNav}>
           <Icon name={IconName.SIDEBAR_LEFT} size={17} />
         </IconButton>

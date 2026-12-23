@@ -2,6 +2,7 @@
 
 Minimal writing app: projects → inspiration pieces + articles (Hemingway-style editor, readability, comments).
 Product, design and decisions: `VAULT_HANDOFF.md`. Visual reference: `design/vault-b2.html`.
+Database and architecture diagrams: `docs/DIAGRAMS.md` (update them when the schema or structure changes).
 
 ## Stack
 - `backend/` — Java 21, Spring Boot 4, PostgreSQL, Liquibase, JPA (+ Criteria metamodel), MapStruct, Lombok.
@@ -21,6 +22,8 @@ Follow the **skapp-backend-standards** and **skapp-frontend-standards** skills. 
 - Message enums are one per module (`CommonMessageConstant`, …), keys `api.error.<module>.<kebab>`, text in
   `backend/src/main/resources/messages/vault-messages.properties`.
 - Design tokens live in `frontend/src/styles/globals.css` (`--color-*`). No colour literals in components.
+  Each colour is `light-dark(light, dark)`; give new ones both values and check both themes. The choice lives in
+  `themeStore` and is applied to `<html data-theme>` by `THEME_SCRIPT` (before paint) and `useTheme`.
 - Accessibility: keep axe-core at zero violations; editor tabs follow the WAI-ARIA tabs pattern (Delete
   closes the focused tab), dialogs use the native modal `<dialog>`.
 

@@ -66,7 +66,7 @@ const CommentThread: FC<Props> = ({ commentId, onClose }) => {
       ref={cardRef}
       role="dialog"
       aria-label={translateText(["label"])}
-      className="relative my-3.5 flex max-w-[440px] flex-col gap-2.5 rounded-xl border border-bubble-border bg-row-hover p-3.5 font-sans text-body leading-normal text-text shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+      className="relative my-3.5 flex max-w-[440px] flex-col gap-2.5 rounded-xl border border-bubble-border bg-popover p-3.5 font-sans text-body leading-normal text-text shadow-popover"
     >
       {isError && (
         <p className="m-0 text-label text-text-muted">

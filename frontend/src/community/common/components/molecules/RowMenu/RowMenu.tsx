@@ -100,7 +100,7 @@ const RowMenu: FC<Props> = ({ label, items }) => {
           role="menu"
           aria-label={label}
           onKeyDown={handleMenuKeyDown}
-          className="absolute top-8 right-0 z-30 m-0 flex min-w-36 list-none flex-col gap-0.5 rounded-[10px] border border-divider bg-row-hover p-1 shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
+          className="absolute top-8 right-0 z-30 m-0 flex min-w-36 list-none flex-col gap-0.5 rounded-[10px] border border-divider bg-popover p-1 shadow-popover"
         >
           {items.map((item, index) => (
             <li key={item.label} role="none">

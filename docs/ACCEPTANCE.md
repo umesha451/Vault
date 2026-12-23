@@ -164,6 +164,15 @@ access the code alone can't provide (hosting, backups).
       (another user's project → 404 `PROJECT_ERROR_PROJECT_NOT_FOUND`, another user's piece → 404, nothing
       moves); `projectIsRequired` (400)
 
+### Light and dark theme (owner request) ✅
+- [x] Follows the device until a theme is chosen; the sun/moon button in the left nav switches it, and
+      Light / Dark / System is on the Account page — `useTheme.test.tsx`, `e2e/theme.js`;
+      `design/theme-light.png`, `design/theme-dark.png`, `design/theme-picker.png`
+- [x] The choice is kept on the browser after a reload (set before the page draws, so no flash) and after
+      signing out — `e2e/theme.js` (10 checks)
+- [x] Every screen works in both — `e2e/responsive-sweep.js` with `VAULT_E2E_COLOR_SCHEME=light` and `dark`:
+      no findings (layout and axe, contrast included); `cross_browser.py` passes on Firefox and WebKit
+
 ## Non-functional requirements
 
 | Area | Criterion | Status |

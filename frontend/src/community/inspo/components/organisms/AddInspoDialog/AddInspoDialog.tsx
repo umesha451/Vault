@@ -185,7 +185,7 @@ const AddInspoDialog: FC<Props> = ({
       ref={dialogRef}
       onCancel={handleCancel}
       aria-labelledby="add-inspo-title"
-      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-xl border border-divider bg-row-hover p-5 text-text shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop:bg-black/60"
+      className="m-auto w-[min(440px,calc(100vw-32px))] rounded-xl border border-divider bg-popover p-5 text-text shadow-popover backdrop:bg-scrim"
     >
       {isOpen && (
         <form

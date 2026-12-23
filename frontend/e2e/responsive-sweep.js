@@ -8,6 +8,9 @@ const { chromium } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
 const SHOTS = process.env.SHOTS || "e2e-shots";
 const BASE = "http://localhost:3000";
+// "light" or "dark". Each has its own test project, so both can run at the same time.
+const COLOR_SCHEME = process.env.VAULT_E2E_COLOR_SCHEME || "dark";
+const PROJECT = `Responsive check ${COLOR_SCHEME}`;
 const WIDTHS = [
   [360, 740],
   [390, 844],
@@ -169,7 +172,7 @@ async function check(page, w, name, { doAxe } = {}) {
 
   const project = (
     await api(sp, "POST", "/v1/projects", {
-      name: "Responsive check — a project with a fairly long name"
+      name: `${PROJECT} — a project with a fairly long name`
     })
   ).json.results[0];
   const article = (
@@ -265,6 +268,7 @@ async function check(page, w, name, { doAxe } = {}) {
 
   for (const [w, h] of WIDTHS) {
     const anon = await browser.newContext({
+      colorScheme: COLOR_SCHEME,
       viewport: { width: w, height: h }
     });
     const ap = await anon.newPage();
@@ -277,6 +281,7 @@ async function check(page, w, name, { doAxe } = {}) {
     await anon.close();
 
     const ctx = await browser.newContext({
+      colorScheme: COLOR_SCHEME,
       viewport: { width: w, height: h },
       storageState: storage
     });
@@ -285,7 +290,7 @@ async function check(page, w, name, { doAxe } = {}) {
     await page.goto(BASE + "/");
     await page.getByRole("button", { name: "Sign out" }).waitFor();
     const projectButton = page
-      .getByRole("button", { name: /Responsive check/ })
+      .getByRole("button", { name: new RegExp("^" + PROJECT) })
       .first();
     await projectButton.click();
     const articleButton = page

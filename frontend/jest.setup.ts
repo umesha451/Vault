@@ -31,3 +31,11 @@ class SilentBroadcastChannel {
 }
 globalThis.BroadcastChannel =
   SilentBroadcastChannel as unknown as typeof BroadcastChannel;
+
+// jsdom has no media queries: a device set to dark, whose setting never changes.
+window.matchMedia = (query: string): MediaQueryList =>
+  ({
+    matches: query === "(prefers-color-scheme: dark)",
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  }) as unknown as MediaQueryList;

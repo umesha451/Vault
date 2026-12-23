@@ -7,6 +7,7 @@ import * as Yup from "yup";
 
 import AuthTextField from "~community/auth/components/molecules/AuthTextField/AuthTextField";
 import ConfirmDialog from "~community/common/components/organisms/ConfirmDialog/ConfirmDialog";
+import ThemePicker from "~community/common/components/organisms/ThemePicker/ThemePicker";
 import { USER_ERROR_WRONG_PASSWORD } from "~community/common/constants/errorMessageKeys";
 import { ROUTES } from "~community/common/constants/routes";
 import useApiErrorToast from "~community/common/hooks/useApiErrorToast";
@@ -80,6 +81,8 @@ const AccountSettings: FC = () => {
             </dd>
           </dl>
         )}
+
+        <ThemePicker />
 
         <section
           aria-labelledby="account-export-title"

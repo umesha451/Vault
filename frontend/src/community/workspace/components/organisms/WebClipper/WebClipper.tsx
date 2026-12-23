@@ -329,7 +329,7 @@ const WebClipper: FC = () => {
         role="status"
         aria-live="polite"
         aria-label={translateText(["label"])}
-        className="flex w-full max-w-[400px] flex-col gap-3 rounded-xl border border-divider bg-row-hover p-4"
+        className="flex w-full max-w-[400px] flex-col gap-3 rounded-xl border border-divider bg-popover p-4"
       >
         {renderBody()}
       </section>

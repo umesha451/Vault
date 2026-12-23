@@ -242,7 +242,7 @@ const FormattingToolbar: FC<Props> = ({ editor }) => {
     >
       <div
         ref={toolbarRef}
-        className="rounded-xl border border-divider bg-row-hover p-1 font-sans shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+        className="rounded-xl border border-divider bg-popover p-1 font-sans shadow-floating"
       >
         {isEditingLink ? (
           <form

@@ -31,7 +31,7 @@ const Toast: FC = () => {
       className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2"
     >
       {toast && (
-        <div className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-[10px] border border-divider bg-row-hover py-1 pr-1.5 pl-4 text-label text-text shadow-[0_16px_40px_rgba(0,0,0,0.5)]">
+        <div className="pointer-events-auto flex min-h-11 items-center gap-3 rounded-[10px] border border-divider bg-popover py-1 pr-1.5 pl-4 text-label text-text shadow-popover">
           <span>
             <span className="font-medium text-text-strong">{toast.title}</span>
             {toast.description && (

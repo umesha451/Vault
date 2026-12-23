@@ -58,7 +58,7 @@ const MovePieceDialog: FC<Props> = ({
       onCancel={handleCancel}
       aria-labelledby="move-piece-title"
       aria-describedby="move-piece-description"
-      className="m-auto w-[min(400px,calc(100vw-32px))] rounded-xl border border-divider bg-row-hover p-5 text-text shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop:bg-black/60"
+      className="m-auto w-[min(400px,calc(100vw-32px))] rounded-xl border border-divider bg-popover p-5 text-text shadow-popover backdrop:bg-scrim"
     >
       {isOpen && (
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
