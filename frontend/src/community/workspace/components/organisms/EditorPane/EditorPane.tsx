@@ -99,9 +99,10 @@ const EditorPane: FC = () => {
     >
       {/* Tabs sit on the bottom line. When the pane is too narrow for tabs and tools
           side by side (phones, or 900-1100 px with both sidebars), the tools wrap onto
-          a line above (flex-wrap-reverse) instead of squeezing the tabs away. */}
+          a line above (flex-wrap-reverse) instead of squeezing the tabs away. That also
+          flips the cross axis: items-start is the bottom line here. */}
       <div className="flex min-h-[46px] flex-wrap-reverse items-start justify-end gap-x-0.5 border-b border-border bg-panel px-2">
-        <div className="flex min-w-0 flex-[1_1_220px] items-end self-end">
+        <div className="flex min-w-0 flex-[1_1_220px] items-end">
           <TabBar />
         </div>
         <div className="flex max-w-full min-w-0 items-center gap-0.5 py-1.5">

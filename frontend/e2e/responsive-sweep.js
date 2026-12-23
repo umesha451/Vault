@@ -120,6 +120,21 @@ async function paneSpill(page, label) {
     );
 }
 
+// Editor tabs rest on the bar's bottom line, also when the tools wrap onto a line above.
+async function tabsOnBottomLine(page, label) {
+  const tabs = page.getByRole("tablist", { name: "Open articles" });
+  if (!(await tabs.count())) return;
+  const gap = await tabs.evaluate((list) => {
+    const bar = list.parentElement.parentElement;
+    const line =
+      bar.getBoundingClientRect().bottom -
+      parseFloat(getComputedStyle(bar).borderBottomWidth);
+    return line - list.getBoundingClientRect().bottom;
+  });
+  if (Math.abs(gap) > 1)
+    findings.push(`${label}: tabs are ${gap.toFixed(1)}px off the bottom line`);
+}
+
 async function axe(page, label) {
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -135,6 +150,7 @@ async function check(page, w, name, { doAxe } = {}) {
   await page.waitForTimeout(350);
   await overflow(page, label);
   await paneSpill(page, label);
+  await tabsOnBottomLine(page, label);
   if (doAxe) await axe(page, label);
   await page.screenshot({ path: `${SHOTS}/${w}-${name}.png`, fullPage: true });
 }
