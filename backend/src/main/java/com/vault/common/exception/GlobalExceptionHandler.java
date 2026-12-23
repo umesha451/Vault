@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -55,6 +56,12 @@ public class GlobalExceptionHandler {
 			.map(error -> error.getField() + ": " + error.getDefaultMessage())
 			.collect(Collectors.joining(", "));
 		return buildResponse(HttpStatus.BAD_REQUEST, CommonMessageConstant.COMMON_ERROR_VALIDATION, fieldErrors);
+	}
+
+	@ExceptionHandler(MissingServletRequestParameterException.class)
+	public ResponseEntity<ResponseEntityDto> handleMissingParameter(MissingServletRequestParameterException exception) {
+		return buildResponse(HttpStatus.BAD_REQUEST, CommonMessageConstant.COMMON_ERROR_VALIDATION,
+				exception.getParameterName());
 	}
 
 	@ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
