@@ -2,7 +2,8 @@
 
 Minimal writing app: projects → inspiration pieces + articles (Hemingway-style editor, readability, comments).
 Product, design and decisions: `VAULT_HANDOFF.md`. Visual reference: `design/vault-b2.html`.
-Database and architecture diagrams: `docs/DIAGRAMS.md` (update them when the schema or structure changes).
+Diagrams: `docs/DIAGRAMS.md`. Tables, endpoints, error keys, settings: `docs/REFERENCE.md`. Update both when the
+schema, API or structure changes.
 
 ## Stack
 - `backend/` — Java 21, Spring Boot 4, PostgreSQL, Liquibase, JPA (+ Criteria metamodel), MapStruct, Lombok.
