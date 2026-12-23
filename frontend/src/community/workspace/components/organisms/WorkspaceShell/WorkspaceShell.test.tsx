@@ -587,7 +587,7 @@ describe("WorkspaceShell", () => {
     await user.click(screen.getByRole("menuitem", { name: "Delete" }));
     expect(
       screen.getByText(
-        "Its 1 article, Inspo pieces and comments will be deleted for good. This can’t be undone."
+        "Its 1 article, Inspo pieces and comments will be deleted. This can’t be undone."
       )
     ).toBeInTheDocument();
 
@@ -640,10 +640,10 @@ describe("WorkspaceShell", () => {
     ).toBeInTheDocument();
 
     await user.click(
-      screen.getByRole("button", { name: "Hide highlight colours" })
+      screen.getByRole("button", { name: "Hide highlight colors" })
     );
     expect(
-      screen.getByRole("button", { name: "Show highlight colours" })
+      screen.getByRole("button", { name: "Show highlight colors" })
     ).toHaveAttribute("aria-pressed", "false");
     expect(
       screen.getByText("really", { selector: ".highlights-off .hl-blue" })
@@ -657,7 +657,7 @@ describe("WorkspaceShell", () => {
     ).toHaveClass("bg-issue-off");
 
     await user.click(
-      screen.getByRole("button", { name: "Show highlight colours" })
+      screen.getByRole("button", { name: "Show highlight colors" })
     );
     expect(screen.getByText("Simpler word").previousElementSibling).toHaveClass(
       "bg-issue-purple"

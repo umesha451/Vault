@@ -151,7 +151,7 @@ describe("SignUpForm", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "This email isn't on the beta list yet. Ask the owner for an invite."
+      "This email isn’t on the beta list yet. Ask the owner for an invite."
     );
   });
 

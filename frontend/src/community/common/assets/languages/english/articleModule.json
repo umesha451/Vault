@@ -14,7 +14,7 @@
     "restoredDescription": "Kept on this device {{time}} and now saving.",
     "discard": "Discard",
     "conflictTitle": "Unsaved changes from {{time}} found",
-    "conflictDescription": "This article was saved elsewhere since. Restore them to replace that version.",
+    "conflictDescription": "This article was saved elsewhere since. Restore your changes to replace that version.",
     "restore": "Restore"
   },
   "toolbar": {

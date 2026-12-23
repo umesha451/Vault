@@ -226,13 +226,13 @@ const signIn = async (p) => {
         encodeURIComponent("javascript:alert(3)") +
         "&title=x"
     );
-    await bad.getByText("This page can't be saved").waitFor();
+    await bad.getByText("This page can’t be saved").waitFor();
     await bad.goto(
       BASE + "/clip?url=" + encodeURIComponent("file:///etc/passwd")
     );
-    await bad.getByText("This page can't be saved").waitFor();
+    await bad.getByText("This page can’t be saved").waitFor();
     await bad.goto(BASE + "/clip");
-    await bad.getByText("This page can't be saved").waitFor();
+    await bad.getByText("This page can’t be saved").waitFor();
     ok(dialogs.length === 0, "non-http pages are refused and nothing runs");
     await bad.close();
 

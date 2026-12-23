@@ -296,7 +296,7 @@ async function check(page, w, name, { doAxe } = {}) {
     };
     await step("inspo", async () => {
       await page.getByRole("tab", { name: /Inspo/ }).click({ timeout: 5000 });
-      await page.getByRole("group", { name: /Inspiration graph/ }).waitFor();
+      await page.getByRole("group", { name: /Inspo graph/ }).waitFor();
       await page.waitForTimeout(800);
       await check(page, w, "inspo", { doAxe: w === 360 || w === 1280 });
     });

@@ -7,9 +7,9 @@
   },
   "panel": {
     "add": "Add to Inspo",
-    "graphLabel": "Inspiration graph for {{title}}",
+    "graphLabel": "Inspo graph for {{title}}",
     "hint": "Click a dot to open it as a tab",
-    "noArticle": "Open an article to see its inspiration graph.",
+    "noArticle": "Open an article to see its Inspo graph.",
     "empty": "Nothing here yet. Add an excerpt, image, video or link.",
     "tabLabel_one": "Inspo, {{count}} piece",
     "tabLabel_other": "Inspo, {{count}} pieces",
@@ -56,7 +56,7 @@
     "delete": "Delete",
     "cancel": "Cancel",
     "deleteTitle": "Delete “{{title}}”?",
-    "deleteDescription": "It will be removed from every article's graph.",
+    "deleteDescription": "It will be removed from every article’s graph.",
     "deleted": "Piece deleted",
     "loadFailed": "This piece could not be opened.",
     "closeTab": "Close tab",
@@ -76,12 +76,12 @@
     "linkLabel": "Save to Vault",
     "dragHint": "Drag this button to your bookmarks bar. Clicking it here does nothing.",
     "steps": {
-      "showBar": "Show your browser's bookmarks bar (Ctrl+Shift+B, or ⌘+Shift+B on a Mac).",
+      "showBar": "Show your browser’s bookmarks bar (Ctrl+Shift+B, or ⌘+Shift+B on a Mac).",
       "drag": "Drag the Save to Vault button onto the bar.",
       "select": "On any web page, select the passage you want to keep (optional).",
       "click": "Click Save to Vault in the bar. A small Vault window confirms the save; sign in there if asked."
     },
-    "privacy": "The bookmarklet only sends the page's address, title and your selection to Vault. It reads nothing else from the page.",
+    "privacy": "The bookmarklet sends only the page’s address, title and your selection to Vault.",
     "back": "Back to Vault"
   }
 }

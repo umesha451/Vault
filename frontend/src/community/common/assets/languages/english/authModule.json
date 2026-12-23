@@ -31,7 +31,7 @@
     "passwordTooLong": "Use at most {{max}} characters.",
     "errors": {
       "invalidCredentials": "The email or password is incorrect.",
-      "emailNotInvited": "This email isn't on the beta list yet. Ask the owner for an invite.",
+      "emailNotInvited": "This email isn’t on the beta list yet. Ask the owner for an invite.",
       "emailTaken": "An account with this email already exists. Sign in instead.",
       "generic": "Something went wrong. Please try again."
     }
